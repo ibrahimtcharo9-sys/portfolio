@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js 'sha256-oFznBnx/XYrOEI4kxOXSRgFnBeB4HrRcmFM5rFIaDz0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js 'sha256-P2ycJ8ehLzAt2WetPgRqJn36hCBBFCw2EwsYcwT1nJM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio — Testeur de jeux vidéo et créateur numérique</title>
@@ -66,11 +66,11 @@ const views={
  profil:()=>`<h1>${esc(p.nom||'Mon profil')}</h1>${img(p.photo,p.nom,'')}${bloc('Présentation',p.bio)}${bloc('Parcours et expériences',p.parcours)}${bloc('Ambitions',p.ambitions)}`,
  fiche:id=>{const x=items.find(x=>x.id===id),i=x&&eff(x);return i?`<h1>${esc(i.titre)}</h1>${img(i.image,i.titre)}<p class="mut">${esc(i.plateforme)} ${i.type==='jeu'?'· '+ST[i.statut]:''}</p>${btn(i)}${quand(i)}${bloc('Description',i.description)}${bloc('Compte rendu de test',i.compte_rendu)}${bloc('Fonctionnalités examinées',i.fonctionnalites)}${bloc('Observations',i.observations)}<div class="grid">${(i.medias||'').split('\n').map(u=>media(u.trim())).join('')}</div>`:'<h1>Introuvable</h1>'},
  contact:()=>`<h1>Contact</h1><form id="fc" class="card"><label>Nom<input name="nom" required maxlength="100"></label><label>E-mail<input name="email" type="email" required></label><label>Message<textarea name="message" rows="6" required minlength="10" maxlength="4000"></textarea></label><input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="mut">Vos coordonnées servent uniquement à vous répondre.</p><button class="btn">Envoyer</button><p role="status"></p></form>`,
- admin:()=>besoinCode?`<h1>Vérification</h1><form id="fm" class="card">${champCode}<button class="btn">Valider</button><p role="status"></p></form><button class="btn alt" data-act="out">Annuler</button>`:admin?adminView():`<h1>Administration</h1><form id="fl" class="card"><label>E-mail<input name="email" type="email" required></label><label>Mot de passe<input name="password" type="password" required></label><button class="btn">Connexion</button><p role="status"></p></form>`
+ admin:()=>besoinCode?`<h1>Vérification</h1><form id="fm" class="card">${champCode}<button class="btn">Valider</button><p role="status"></p></form><button class="btn alt" data-act="out">Annuler</button>`:admin?adminView():`<h1>Administration</h1><form id="fl" class="card"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Connexion</button><p role="status"></p></form>`
 };
 // administration
 const champCode='<label>Code à 6 chiffres de l’application<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label>';
-const securite=()=>`<div class="card"><h2>Sécurité</h2>${a2f?'<p>Double authentification active.</p>':'<button class="btn" data-act="mfa">Activer la double authentification</button><div id="mfa"></div>'}<form id="fw"><label>Nouveau mot de passe<input type="password" name="password" minlength="14" autocomplete="new-password" required></label><button class="btn">Changer le mot de passe</button><p role="status"></p></form></div>`;
+const securite=()=>`<div class="card"><h2>Sécurité</h2>${a2f?'<p>Double authentification active.</p>':'<button class="btn" data-act="mfa">Activer la double authentification</button><div id="mfa"></div>'}<form id="fw"><label>Nouveau mot de passe<input type="password" name="password" minlength="14" autocomplete="new-password" required></label>${a2f?champCode:''}<button class="btn">Changer le mot de passe</button><p role="status"></p></form></div>`;
 const F={titre:'Titre',description:'Description',plateforme:'Plateforme',compte_rendu:'Compte rendu',fonctionnalites:'Fonctionnalités examinées',observations:'Observations',image:'Image de couverture (lien https)',medias:'Captures et vidéos (un lien par ligne)',lien:'Lien officiel'};
 const PF={nom:'Nom',titre:'Titre professionnel',bio:'Présentation',parcours:'Parcours',ambitions:'Ambitions',photo:'Photo (lien https)'};
 const LONG=['description','compte_rendu','fonctionnalites','observations','medias','bio','parcours','ambitions'];
@@ -100,8 +100,8 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,s=f.
  else if(f.id==='fl'){ok(await db.auth.signInWithPassword(d));await load();if(!admin&&!besoinCode){await db.auth.signOut();throw Error('Compte non autorisé')}render()}
  else if(f.id==='fm'){const factorId=ok(await db.auth.mfa.listFactors()).totp[0].id;ok(await db.auth.mfa.challengeAndVerify({factorId,code:d.code}));await load();render()}
  else if(f.id==='fe'){ok(await db.auth.mfa.challengeAndVerify({factorId:f.dataset.factor,code:d.code}));await load();render()}
- else if(f.id==='fw'){ok(await db.auth.updateUser(d));f.reset();s.textContent='Mot de passe changé.'}
- else if(f.id==='fp'){ok(await db.from('profil').update(d).eq('id',1).select().single());await load();render()}
+ else if(f.id==='fw'){if(a2f){const factorId=ok(await db.auth.mfa.listFactors()).totp[0].id;ok(await db.auth.mfa.challengeAndVerify({factorId,code:d.code}))}ok(await db.auth.updateUser({password:d.password}));f.reset();s.textContent='Mot de passe changé.'}
+ else if(f.id==='fp'){ok(await db.from('profil').update(d).eq('id',1).select().single());await load();render();alert('✅ Profil enregistré. Voir l’onglet Profil.')}
  else{for(const k of ['vedette','publie'])d[k]=!!d[k];d.lien=d.lien.trim();
   d.sortie=d.type==='jeu'&&d.sortie?new Date(d.sortie).toISOString():null;
   if(d.sortie&&!d.lien)throw Error('Ajoutez le lien qui s’ouvrira à la sortie.');
@@ -109,7 +109,7 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,s=f.
   if(d.lien&&d.type==='jeu'&&d.statut!=='disponible'&&!d.sortie)throw Error('Jeu pas encore disponible : indiquez une « Sortie programmée ».');
   if(d.lien&&(!d.officiel||!url(d.lien)))throw Error('Lien https et confirmation officielle obligatoires.');delete d.officiel;const prog=d.sortie?d.lien:'';if(prog)d.lien='';
   const row=ok(await(f.dataset.id?db.from('items').update(d).eq('id',f.dataset.id):db.from('items').insert(d)).select().single());f.dataset.id=row.id;
-  ok(await(prog?db.from('liens').upsert({item_id:row.id,lien:prog}):db.from('liens').delete().eq('item_id',row.id)));await load();render()}
+  ok(await(prog?db.from('liens').upsert({item_id:row.id,lien:prog}):db.from('liens').delete().eq('item_id',row.id)));await load();render();alert('✅ Enregistré.')}
  }catch(x){s.textContent='Erreur : '+x.message}b.disabled=false});
 app.addEventListener('click',async e=>{const d=e.target.dataset;try{
  if(d.edit){app.innerHTML=adminView(d.edit);messages();scrollTo(0,0)}
