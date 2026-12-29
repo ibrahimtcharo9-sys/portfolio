@@ -1,0 +1,143 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js 'sha256-5RhNKZbWtyJZcW1Ek+L4ZYoMk26mOMx5hK4KaELC7i0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio — Testeur de jeux vidéo et créateur numérique</title>
+<meta name="description" content="Jeux testés, comptes rendus, créations et compétences.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d12;--card:#141821;--line:#262d3d;--txt:#eef1f8;--mut:#9aa4ba;--blue:#3b82ff;--vio:#8b5cf6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#8b5cf630,transparent),var(--bg);color:var(--txt);font:16px/1.6 Inter,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:"Chakra Petch",sans-serif;line-height:1.15;margin:.3em 0}h1{font-size:clamp(2.2rem,8vw,4.5rem)}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:12px;background:#0b0d12e6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav a{color:var(--mut);text-decoration:none;padding:8px 12px;border-radius:8px;white-space:nowrap}nav a.on{color:#fff;background:var(--card);box-shadow:inset 0 -2px var(--blue)}
+main{max-width:1100px;margin:auto;padding:24px 18px 70px;animation:in .45s ease}@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.hero{padding:9vh 0}.hero h1{background:linear-gradient(90deg,#fff,var(--blue),var(--vio));-webkit-background-clip:text;color:transparent}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;transition:.25s;overflow-wrap:anywhere}.card:hover{transform:translateY(-4px);border-color:var(--blue);box-shadow:0 8px 30px #3b82ff30}
+img,video{max-width:100%;border-radius:10px;display:block}.cover{width:100%;aspect-ratio:16/9;object-fit:cover}
+.btn{display:inline-block;border:0;border-radius:10px;padding:11px 18px;margin:6px 6px 0 0;font:600 15px Inter,sans-serif;background:linear-gradient(90deg,var(--blue),var(--vio));color:#fff;cursor:pointer;text-decoration:none}
+.btn:disabled{background:#3a3f4c;color:#9298a6;cursor:not-allowed}.btn.alt{background:var(--line)}
+input,textarea,select{width:100%;padding:11px;margin:4px 0 12px;background:#0f131b;color:var(--txt);border:1px solid var(--line);border-radius:9px;font:inherit}input[type=checkbox]{width:auto;margin-right:8px}
+.mut{color:var(--mut)}.pre{white-space:pre-line}.hp{position:absolute;left:-9999px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<nav aria-label="Navigation"></nav><main id="app" aria-live="polite">Chargement…</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const url=u=>/^https:\/\/\S+$/.test(u||'')?esc(u):'';
+const ST={disponible:'Disponible',developpement:'En développement',bientot:'Bientôt disponible',prive:'Test privé'};
+const PAGES={accueil:'Accueil',jeux:'Jeux testés',creations:'Créations',competences:'Compétences',profil:'Profil',contact:'Contact'};
+let db,items=[],p={},admin=false,besoinCode=false,a2f=false;
+const ok=r=>{if(r.error)throw r.error;return r.data};
+async function load(){
+ const s=ok(await db.auth.getSession()).session;
+ const n=s?ok(await db.auth.mfa.getAuthenticatorAssuranceLevel()):{};
+ a2f=n.nextLevel==='aal2';besoinCode=a2f&&n.currentLevel!=='aal2';
+ admin=!!s&&ok(await db.rpc('is_admin'));
+ items=ok(await db.from('items').select('*').order('cree_le',{ascending:false}));
+ p=ok(await db.from('profil').select('*').single());
+ const L=ok(await db.from('liens').select('*'));
+ for(const i of items){i.prog=L.find(l=>l.item_id===i.id)?.lien||'';if(i.prog&&(!admin||Date.parse(i.sortie)<=Date.now()))Object.assign(i,{ouvert:true})}
+ minuteur();
+}
+let t;
+function minuteur(){clearTimeout(t);const n=items.filter(i=>i.sortie&&!i.ouvert).map(i=>Date.parse(i.sortie)-Date.now()).filter(d=>d>-600000);
+ if(n.length)t=setTimeout(async()=>{try{await load();if(!/^#(admin|contact|suivi)/.test(location.hash))render()}catch(e){minuteur()}},Math.min(Math.max(Math.min(...n)+1500,15000),2e9))}
+const eff=i=>i.ouvert?{...i,statut:'disponible',lien:i.prog}:i;
+const quand=i=>i.type==='jeu'&&i.sortie&&!i.ouvert?`<p>Sortie le ${esc(new Date(i.sortie).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}))}</p>`:'';
+const local=d=>d?new Date(Date.parse(d)-new Date(d).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
+const img=(u,a,c='cover')=>url(u)?`<img class="${c}" src="${url(u)}" alt="${esc(a)}" loading="lazy">`:'';
+const btn=i=>i.type!=='jeu'?(url(i.lien)?`<a class="btn" href="${url(i.lien)}" target="_blank" rel="noopener">Voir le projet</a>`:'')
+ :i.statut==='disponible'&&url(i.lien)?`<a class="btn" href="${url(i.lien)}" target="_blank" rel="noopener">TESTER LE JEU</a>`:'<button class="btn" disabled>TESTER LE JEU</button>';
+const card=x=>{const i=eff(x);return `<article class="card">${img(i.image,i.titre)}<h3>${esc(i.titre)}</h3><p class="mut">${esc([i.plateforme,i.type==='jeu'?ST[i.statut]:''].filter(Boolean).join(' · '))}</p><p>${esc(i.description)}</p><a class="btn alt" href="#fiche/${i.id}">Détails</a>${btn(i)}${quand(i)}</article>`};
+const list=(a)=>a.length?`<div class="grid">${a.map(card).join('')}</div>`:'<p class="mut">Contenu à venir.</p>';
+const media=u=>!url(u)?'':/\.(mp4|webm)$/i.test(u)?`<video controls preload="metadata" src="${url(u)}"></video>`:/\.(jpe?g|png|webp)$/i.test(u)?img(u,'Capture',''):`<a class="btn alt" href="${url(u)}" target="_blank" rel="noopener">Voir la vidéo</a>`;
+const bloc=(t,v)=>v?`<section class="card"><h2>${t}</h2><p class="pre">${esc(v)}</p></section><br>`:'';
+const of=t=>items.filter(i=>i.type===t&&i.publie);
+const views={
+ accueil:()=>`<section class="hero"><p class="mut">${esc(p.titre||'Testeur de jeux vidéo · Créateur numérique')}</p><h1>${esc(p.nom||'Jouer. Analyser. Créer.')}</h1><a class="btn" href="#jeux">Voir les jeux testés</a><a class="btn alt" href="#contact">Me contacter</a></section><h2>Projets à la une</h2>${list(items.filter(i=>i.publie&&i.vedette))}`,
+ jeux:()=>`<h1>Jeux testés</h1><input id="q" placeholder="Rechercher un jeu ou une plateforme" aria-label="Rechercher"><div id="res">${list(of('jeu'))}</div>`,
+ creations:()=>`<h1>Créations</h1>${list(of('creation'))}`,
+ competences:()=>`<h1>Compétences</h1><div class="grid">${of('competence').map(i=>`<article class="card"><h3>${esc(i.titre)}</h3><p>${esc(i.description)}</p></article>`).join('')||'Contenu à venir.'}</div>`,
+ profil:()=>`<h1>${esc(p.nom||'Mon profil')}</h1>${img(p.photo,p.nom,'')}${bloc('Présentation',p.bio)}${bloc('Parcours et expériences',p.parcours)}${bloc('Ambitions',p.ambitions)}`,
+ fiche:id=>{const x=items.find(x=>x.id===id),i=x&&eff(x);return i?`<h1>${esc(i.titre)}</h1>${img(i.image,i.titre)}<p class="mut">${esc(i.plateforme)} ${i.type==='jeu'?'· '+ST[i.statut]:''}</p>${btn(i)}${quand(i)}${bloc('Description',i.description)}${bloc('Compte rendu de test',i.compte_rendu)}${bloc('Fonctionnalités examinées',i.fonctionnalites)}${bloc('Observations',i.observations)}<div class="grid">${(i.medias||'').split('\n').map(u=>media(u.trim())).join('')}</div>`:'<h1>Introuvable</h1>'},
+ contact:()=>`<h1>Contact</h1><form id="fc" class="card"><label>Nom<input name="nom" required maxlength="100"></label><label>E-mail<input name="email" type="email" required></label><label>Message<textarea name="message" rows="6" required minlength="10" maxlength="4000"></textarea></label><label>Lien de votre jeu à tester (facultatif, https)<input name="lien_jeu" type="url" pattern="https://.*" maxlength="490"></label><input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="mut">Vos coordonnées servent uniquement à vous répondre.</p><button class="btn">Envoyer</button><p role="status"></p></form>${fils().map((j,n)=>`<a class="btn alt" href="#suivi/${esc(j)}">Ma conversation ${n+1}</a>`).join('')}`,
+ suivi:j=>`<h1>Conversation</h1><p class="mut">Gardez ce lien privé pour lire les réponses : <br>${esc(lienFil(j||''))}</p><div id="fil">Chargement…</div><form id="fr" class="card" data-jeton="${esc(j)}">${champRep}</form>`,
+ admin:()=>besoinCode?`<h1>Vérification</h1><form id="fm" class="card">${champCode}<button class="btn">Valider</button><p role="status"></p></form><button class="btn alt" data-act="out">Annuler</button>`:admin?adminView():`<h1>Administration</h1><form id="fl" class="card"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Connexion</button><p role="status"></p></form>`
+};
+// conversations
+const UUID=/^[0-9a-f-]{36}$/;
+const fils=()=>{try{return JSON.parse(localStorage.getItem('fils'))||[]}catch(e){return[]}};
+const garder=j=>{try{localStorage.setItem('fils',JSON.stringify([j,...fils().filter(x=>x!==j)].slice(0,20)))}catch(e){}};
+const lienFil=j=>location.origin+location.pathname+'#suivi/'+j;
+const jeu=u=>url(u)?`<p>🎮 Jeu envoyé : <a class="mut" href="${url(u)}" target="_blank" rel="noopener noreferrer nofollow">${url(u)}</a></p>`:'';
+const bulle=(moi,qui,t)=>`<p class="card pre" style="margin-${moi?'left':'right'}:12%"><b>${qui}</b><br>${esc(t)}</p>`;
+const champRep='<textarea name="texte" rows="2" maxlength="2000" placeholder="Votre réponse" aria-label="Votre réponse" required></textarea><button class="btn">Répondre</button><p role="status"></p>';
+async function majFil(j){const el=$('#fil');if(!el||!UUID.test(j))return;const c=ok(await db.rpc('lire_fil',{j}));
+ el.innerHTML=c?bulle(true,'Vous',c.message)+jeu(c.lien_jeu)+c.reponses.map(x=>bulle(!x.de_admin,x.de_admin?esc(p.nom||'Portfolio'):'Vous',x.texte)).join(''):'<p>Conversation introuvable.</p>'}
+async function majReponses(){const R=ok(await db.from('reponses').select('*').order('id'));
+ document.querySelectorAll('[data-rep]').forEach(el=>el.innerHTML=R.filter(x=>String(x.message_id)===el.dataset.rep).map(x=>bulle(x.de_admin,x.de_admin?'Vous':'Visiteur',x.texte)).join(''))}
+setInterval(()=>{if(document.hidden||!db)return;const [v,j]=location.hash.slice(1).split('/');
+ if(v==='suivi')majFil(j).catch(()=>{});else if(v==='admin'&&admin)majReponses().catch(()=>{})},8000);
+// administration
+const champCode='<label>Code à 6 chiffres de l’application<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label>';
+const securite=()=>`<div class="card"><h2>Sécurité</h2>${a2f?'<p>Double authentification active.</p>':'<button class="btn" data-act="mfa">Activer la double authentification</button><div id="mfa"></div>'}<form id="fw"><label>Nouveau mot de passe<input type="password" name="password" minlength="14" autocomplete="new-password" required></label>${a2f?champCode:''}<button class="btn">Changer le mot de passe</button><p role="status"></p></form></div>`;
+const F={titre:'Titre',description:'Description',plateforme:'Plateforme',compte_rendu:'Compte rendu',fonctionnalites:'Fonctionnalités examinées',observations:'Observations',image:'Image de couverture (lien https)',medias:'Captures et vidéos (un lien par ligne)',lien:'Lien officiel'};
+const PF={nom:'Nom',titre:'Titre professionnel',bio:'Présentation',parcours:'Parcours',ambitions:'Ambitions',photo:'Photo (lien https)'};
+const LONG=['description','compte_rendu','fonctionnalites','observations','medias','bio','parcours','ambitions'];
+const field=(k,l,v)=>`<label>${l}${LONG.includes(k)?`<textarea name="${k}" rows="4">${esc(v)}</textarea>`:`<input name="${k}" value="${esc(v)}">`}</label>${['image','medias','photo'].includes(k)?`<label class="mut">Ou importer un fichier<input type="file" data-to="${k}" accept="image/jpeg,image/png,image/webp${k==='medias'?',video/mp4,video/webm':''}"></label>`:''}`;
+const opts=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
+const check=(n,l,v)=>`<p><label><input type="checkbox" name="${n}" ${v?'checked':''}>${l}</label></p>`;
+function adminView(id){const i=items.find(x=>x.id===id)||{type:'jeu',statut:'developpement'};
+ return `<h1>Administration</h1><button class="btn alt" data-act="out">Déconnexion</button><button class="btn alt" data-act="new">Nouvel élément</button>
+<form id="fi" class="card" data-id="${i.id||''}"><h2>${i.id?'Modifier':'Ajouter'}</h2><label>Type<select name="type">${opts({jeu:'Jeu',creation:'Création',competence:'Compétence'},i.type)}</select></label><label>Statut (jeux)<select name="statut">${opts(ST,i.statut)}</select></label>${Object.entries(F).map(([k,l])=>field(k,l,k==='lien'?i.lien||i.prog:i[k])).join('')}<label>Sortie programmée (facultatif)<input type="datetime-local" name="sortie" value="${local(i.sortie)}"></label>${check('officiel','Je confirme que ce lien est officiel (public dès sa sortie)',i.lien||i.prog)}${check('vedette','Mettre à la une',i.vedette)}${check('publie','Publier sur le site',i.publie)}<button class="btn">Enregistrer</button><p role="status"></p></form>
+<h2>Contenus</h2>${items.map(x=>`<p class="card">${esc(x.titre)} <span class="mut">(${x.type}${x.publie?'':', brouillon'})</span><br><button class="btn alt" data-edit="${x.id}">Modifier</button><button class="btn alt" data-del="${x.id}">Supprimer</button></p>`).join('')}
+<form id="fp" class="card"><h2>Profil</h2>${Object.entries(PF).map(([k,l])=>field(k,l,p[k])).join('')}<button class="btn">Enregistrer le profil</button><p role="status"></p></form><h2>Messages reçus</h2><div id="msgs"></div><br>${securite()}`}
+async function messages(){const m=ok(await db.from('messages').select('*').order('cree_le',{ascending:false}));
+ $('#msgs').innerHTML=m.map(x=>`<p class="card"><b>${esc(x.nom)}</b> · ${esc(x.email)}<br><span class="pre">${esc(x.message)}</span></p>${jeu(x.lien_jeu)}${url(x.lien_jeu)?'<p class="mut">Prudence : lien envoyé par un inconnu. N’y saisissez aucun mot de passe et n’installez aucun fichier douteux.</p>':''}<div data-rep="${x.id}"></div><form id="fr" data-m="${x.id}">${champRep}</form><p><a class="btn alt" href="mailto:${encodeURIComponent(x.email)}?body=${encodeURIComponent('Ma réponse est ici : '+lienFil(x.jeton))}">Prévenir par e-mail</a><button class="btn alt" data-msg="${x.id}">Supprimer</button></p><hr>`).join('')||'Aucun message.';await majReponses()}
+function render(){const [v,id]=location.hash.slice(1).split('/'),k=views[v]?v:'accueil';
+ $('nav').innerHTML=Object.entries(PAGES).map(([h,l])=>`<a href="#${h}" class="${h===k?'on':''}">${l}</a>`).join('');
+ app.innerHTML=views[k](id);document.title=(PAGES[k]||'Portfolio')+' — '+(p.nom||'Portfolio gaming');scrollTo(0,0);
+ if(k==='admin'&&admin)messages().catch(fail);if(k==='suivi')majFil(id).catch(fail);}
+const fail=e=>alert('Erreur : '+e.message);
+app.addEventListener('input',e=>{if(e.target.id==='q'){const q=e.target.value.toLowerCase();$('#res').innerHTML=list(of('jeu').filter(i=>(i.titre+' '+i.plateforme).toLowerCase().includes(q)))}});
+app.addEventListener('change',async e=>{const t=e.target,f=t.files?.[0];if(!t.dataset.to||!f)return;try{
+ const path=crypto.randomUUID()+'.'+f.name.split('.').pop().toLowerCase();ok(await db.storage.from('medias').upload(path,f));
+ const u=db.storage.from('medias').getPublicUrl(path).data.publicUrl,c=t.form.elements[t.dataset.to];
+ c.value=t.dataset.to==='medias'&&c.value?c.value+'\n'+u:u;alert('Fichier importé. Pensez à enregistrer.')}catch(x){fail(x)}});
+app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,s=f.querySelector('[role=status]'),b=f.querySelector('button:not([type])'),d=Object.fromEntries([...new FormData(f)].filter(([,v])=>typeof v==='string'));
+ b.disabled=true;s.textContent='Envoi…';try{
+ if(f.id==='fc'){if(!d.site){delete d.site;d.jeton=crypto.randomUUID();ok(await db.from('messages').insert(d));garder(d.jeton);location.hash='suivi/'+d.jeton}}
+ else if(f.id==='fl'){ok(await db.auth.signInWithPassword(d));await load();if(!admin&&!besoinCode){await db.auth.signOut();throw Error('Compte non autorisé')}render()}
+ else if(f.id==='fr'){if(f.dataset.jeton){ok(await db.rpc('ecrire_fil',{j:f.dataset.jeton,t:d.texte}));f.reset();await majFil(f.dataset.jeton)}
+  else{ok(await db.from('reponses').insert({message_id:f.dataset.m,texte:d.texte}));f.reset();await majReponses()}s.textContent='Envoyé.'}
+ else if(f.id==='fm'){const factorId=ok(await db.auth.mfa.listFactors()).totp[0].id;ok(await db.auth.mfa.challengeAndVerify({factorId,code:d.code}));await load();render()}
+ else if(f.id==='fe'){ok(await db.auth.mfa.challengeAndVerify({factorId:f.dataset.factor,code:d.code}));await load();render()}
+ else if(f.id==='fw'){if(a2f){const factorId=ok(await db.auth.mfa.listFactors()).totp[0].id;ok(await db.auth.mfa.challengeAndVerify({factorId,code:d.code}))}ok(await db.auth.updateUser({password:d.password}));f.reset();s.textContent='Mot de passe changé.'}
+ else if(f.id==='fp'){ok(await db.from('profil').update(d).eq('id',1).select().single());await load();render();alert('✅ Profil enregistré. Voir l’onglet Profil.')}
+ else{for(const k of ['vedette','publie'])d[k]=!!d[k];d.lien=d.lien.trim();
+  d.sortie=d.type==='jeu'&&d.sortie?new Date(d.sortie).toISOString():null;
+  if(d.sortie&&!d.lien)throw Error('Ajoutez le lien qui s’ouvrira à la sortie.');
+  if(d.sortie&&d.statut==='disponible')d.statut='bientot';
+  if(d.lien&&d.type==='jeu'&&d.statut!=='disponible'&&!d.sortie)throw Error('Jeu pas encore disponible : indiquez une « Sortie programmée ».');
+  if(d.lien&&(!d.officiel||!url(d.lien)))throw Error('Lien https et confirmation officielle obligatoires.');delete d.officiel;const prog=d.sortie?d.lien:'';if(prog)d.lien='';
+  const row=ok(await(f.dataset.id?db.from('items').update(d).eq('id',f.dataset.id):db.from('items').insert(d)).select().single());f.dataset.id=row.id;
+  ok(await(prog?db.from('liens').upsert({item_id:row.id,lien:prog}):db.from('liens').delete().eq('item_id',row.id)));await load();render();alert('✅ Enregistré.')}
+ }catch(x){s.textContent='Erreur : '+x.message}b.disabled=false});
+app.addEventListener('click',async e=>{const d=e.target.dataset;try{
+ if(d.edit){app.innerHTML=adminView(d.edit);messages();scrollTo(0,0)}
+ if(d.act==='new')render();
+ if(d.act==='mfa'){for(const x of ok(await db.auth.mfa.listFactors()).all)if(x.status!=='verified')ok(await db.auth.mfa.unenroll({factorId:x.id}));
+  const m=ok(await db.auth.mfa.enroll({factorType:'totp',friendlyName:'Portfolio'}));
+  $('#mfa').innerHTML=`<p>Dans Google Authenticator : + puis « Saisir une clé de configuration ». Copiez cette clé :</p><p><b>${esc(m.totp.secret)}</b></p><form id="fe" data-factor="${esc(m.id)}">${champCode}<button class="btn">Confirmer</button><p role="status"></p></form>`}
+ if(d.act==='out'){await db.auth.signOut();await load();render()}
+ if((d.del||d.msg)&&confirm('Supprimer définitivement ?')){ok(await db.from(d.del?'items':'messages').delete().eq('id',d.del||d.msg));await load();render()}
+}catch(x){fail(x)}});
+addEventListener('hashchange',render);
+(async()=>{if(top!==self){app.textContent='Affichage dans un cadre refusé.';return}try{if(!CONFIG.url||!CONFIG.key){app.innerHTML='<h1>Configuration requise</h1><p>Renseignez config.js (voir LISEZMOI).</p>';return}
+ db=supabase.createClient(CONFIG.url,CONFIG.key);await load();render()}catch(e){app.textContent='Site momentanément indisponible : '+e.message}})();
+</script></body></html>
