@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js 'sha256-5RhNKZbWtyJZcW1Ek+L4ZYoMk26mOMx5hK4KaELC7i0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js 'sha256-9ztTi1vSUhTYpzF2H/S4Sf25oNu2ZW6RlI7Nr9MoR2Q='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio — Testeur de jeux vidéo et créateur numérique</title>
@@ -94,9 +94,9 @@ const opts=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${k===v?'
 const check=(n,l,v)=>`<p><label><input type="checkbox" name="${n}" ${v?'checked':''}>${l}</label></p>`;
 function adminView(id){const i=items.find(x=>x.id===id)||{type:'jeu',statut:'developpement'};
  return `<h1>Administration</h1><button class="btn alt" data-act="out">Déconnexion</button><button class="btn alt" data-act="new">Nouvel élément</button>
-<form id="fi" class="card" data-id="${i.id||''}"><h2>${i.id?'Modifier':'Ajouter'}</h2><label>Type<select name="type">${opts({jeu:'Jeu',creation:'Création',competence:'Compétence'},i.type)}</select></label><label>Statut (jeux)<select name="statut">${opts(ST,i.statut)}</select></label>${Object.entries(F).map(([k,l])=>field(k,l,k==='lien'?i.lien||i.prog:i[k])).join('')}<label>Sortie programmée (facultatif)<input type="datetime-local" name="sortie" value="${local(i.sortie)}"></label>${check('officiel','Je confirme que ce lien est officiel (public dès sa sortie)',i.lien||i.prog)}${check('vedette','Mettre à la une',i.vedette)}${check('publie','Publier sur le site',i.publie)}<button class="btn">Enregistrer</button><p role="status"></p></form>
-<h2>Contenus</h2>${items.map(x=>`<p class="card">${esc(x.titre)} <span class="mut">(${x.type}${x.publie?'':', brouillon'})</span><br><button class="btn alt" data-edit="${x.id}">Modifier</button><button class="btn alt" data-del="${x.id}">Supprimer</button></p>`).join('')}
-<form id="fp" class="card"><h2>Profil</h2>${Object.entries(PF).map(([k,l])=>field(k,l,p[k])).join('')}<button class="btn">Enregistrer le profil</button><p role="status"></p></form><h2>Messages reçus</h2><div id="msgs"></div><br>${securite()}`}
+<details ${i.id?'open':''}><summary class="btn">➕ Ajouter / modifier un contenu</summary><form id="fi" class="card" data-id="${i.id||''}"><h2>${i.id?'Modifier':'Ajouter'}</h2><label>Type<select name="type">${opts({jeu:'Jeu',creation:'Création',competence:'Compétence'},i.type)}</select></label><label>Statut (jeux)<select name="statut">${opts(ST,i.statut)}</select></label>${Object.entries(F).map(([k,l])=>field(k,l,k==='lien'?i.lien||i.prog:i[k])).join('')}<label>Sortie programmée (facultatif)<input type="datetime-local" name="sortie" value="${local(i.sortie)}"></label>${check('officiel','Je confirme que ce lien est officiel (public dès sa sortie)',i.lien||i.prog)}${check('vedette','Mettre à la une',i.vedette)}${check('publie','Publier sur le site',i.publie)}<button class="btn">Enregistrer</button><p role="status"></p></form></details>
+<details><summary class="btn alt">📚 Mes contenus (${items.length})</summary>${items.map(x=>`<p class="card">${esc(x.titre)} <span class="mut">(${x.type}${x.publie?'':', brouillon'})</span><br><button class="btn alt" data-edit="${x.id}">Modifier</button><button class="btn alt" data-del="${x.id}">Supprimer</button></p>`).join('')}</details>
+<details><summary class="btn alt">👤 Modifier mon profil</summary><form id="fp" class="card">${Object.entries(PF).map(([k,l])=>field(k,l,p[k])).join('')}<button class="btn">Enregistrer le profil</button><p role="status"></p></form></details><br><details><summary class="btn alt">✉️ Messages reçus</summary><div id="msgs"></div></details><details><summary class="btn alt">🔒 Sécurité</summary>${securite()}</details>`}
 async function messages(){const m=ok(await db.from('messages').select('*').order('cree_le',{ascending:false}));
  $('#msgs').innerHTML=m.map(x=>`<p class="card"><b>${esc(x.nom)}</b> · ${esc(x.email)}<br><span class="pre">${esc(x.message)}</span></p>${jeu(x.lien_jeu)}${url(x.lien_jeu)?'<p class="mut">Prudence : lien envoyé par un inconnu. N’y saisissez aucun mot de passe et n’installez aucun fichier douteux.</p>':''}<div data-rep="${x.id}"></div><form id="fr" data-m="${x.id}">${champRep}</form><p><a class="btn alt" href="mailto:${encodeURIComponent(x.email)}?body=${encodeURIComponent('Ma réponse est ici : '+lienFil(x.jeton))}">Prévenir par e-mail</a><button class="btn alt" data-msg="${x.id}">Supprimer</button></p><hr>`).join('')||'Aucun message.';await majReponses()}
 function render(){const [v,id]=location.hash.slice(1).split('/'),k=views[v]?v:'accueil';
@@ -118,7 +118,7 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,s=f.
  else if(f.id==='fm'){const factorId=ok(await db.auth.mfa.listFactors()).totp[0].id;ok(await db.auth.mfa.challengeAndVerify({factorId,code:d.code}));await load();render()}
  else if(f.id==='fe'){ok(await db.auth.mfa.challengeAndVerify({factorId:f.dataset.factor,code:d.code}));await load();render()}
  else if(f.id==='fw'){if(a2f){const factorId=ok(await db.auth.mfa.listFactors()).totp[0].id;ok(await db.auth.mfa.challengeAndVerify({factorId,code:d.code}))}ok(await db.auth.updateUser({password:d.password}));f.reset();s.textContent='Mot de passe changé.'}
- else if(f.id==='fp'){ok(await db.from('profil').update(d).eq('id',1).select().single());await load();render();alert('✅ Profil enregistré. Voir l’onglet Profil.')}
+ else if(f.id==='fp'){ok(await db.from('profil').update(d).eq('id',1).select().single());await load();render();alert('✅ Profil enregistré.')}
  else{for(const k of ['vedette','publie'])d[k]=!!d[k];d.lien=d.lien.trim();
   d.sortie=d.type==='jeu'&&d.sortie?new Date(d.sortie).toISOString():null;
   if(d.sortie&&!d.lien)throw Error('Ajoutez le lien qui s’ouvrira à la sortie.');
@@ -130,14 +130,20 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,s=f.
  }catch(x){s.textContent='Erreur : '+x.message}b.disabled=false});
 app.addEventListener('click',async e=>{const d=e.target.dataset;try{
  if(d.edit){app.innerHTML=adminView(d.edit);messages();scrollTo(0,0)}
- if(d.act==='new')render();
+ if(d.act==='new'){render();app.querySelector('details').open=true}
  if(d.act==='mfa'){for(const x of ok(await db.auth.mfa.listFactors()).all)if(x.status!=='verified')ok(await db.auth.mfa.unenroll({factorId:x.id}));
   const m=ok(await db.auth.mfa.enroll({factorType:'totp',friendlyName:'Portfolio'}));
   $('#mfa').innerHTML=`<p>Dans Google Authenticator : + puis « Saisir une clé de configuration ». Copiez cette clé :</p><p><b>${esc(m.totp.secret)}</b></p><form id="fe" data-factor="${esc(m.id)}">${champCode}<button class="btn">Confirmer</button><p role="status"></p></form>`}
  if(d.act==='out'){await db.auth.signOut();await load();render()}
  if((d.del||d.msg)&&confirm('Supprimer définitivement ?')){ok(await db.from(d.del?'items':'messages').delete().eq('id',d.del||d.msg));await load();render()}
 }catch(x){fail(x)}});
-addEventListener('hashchange',render);
+let choix=false;
+async function quitter(){admin=besoinCode=a2f=false;app.innerHTML='';await db.auth.signOut({scope:'local'});await load()}
+addEventListener('hashchange',async()=>{try{if(!location.hash.startsWith('#admin')&&(admin||besoinCode))await quitter()}catch(e){}render()});
+app.addEventListener('click',e=>{if(e.target.type==='file')choix=true});
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden){choix=false;return}
+ if(admin&&a2f&&!choix){try{await quitter()}catch(e){}render()}});
 (async()=>{if(top!==self){app.textContent='Affichage dans un cadre refusé.';return}try{if(!CONFIG.url||!CONFIG.key){app.innerHTML='<h1>Configuration requise</h1><p>Renseignez config.js (voir LISEZMOI).</p>';return}
- db=supabase.createClient(CONFIG.url,CONFIG.key);await load();render()}catch(e){app.textContent='Site momentanément indisponible : '+e.message}})();
+ try{localStorage.removeItem('sb-'+new URL(CONFIG.url).hostname.split('.')[0]+'-auth-token')}catch(e){}
+ db=supabase.createClient(CONFIG.url,CONFIG.key,{auth:{persistSession:false}});await load();render()}catch(e){app.textContent='Site momentanément indisponible : '+e.message}})();
 </script></body></html>
