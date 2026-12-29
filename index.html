@@ -36,11 +36,20 @@ async function load(){
  admin=!!s&&ok(await db.rpc('is_admin'));
  items=ok(await db.from('items').select('*').order('cree_le',{ascending:false}));
  p=ok(await db.from('profil').select('*').single());
+ const L=ok(await db.from('liens').select('*'));
+ for(const i of items){i.prog=L.find(l=>l.item_id===i.id)?.lien||'';if(i.prog&&(!admin||Date.parse(i.sortie)<=Date.now()))Object.assign(i,{ouvert:true})}
+ minuteur();
 }
+let t;
+function minuteur(){clearTimeout(t);const n=items.filter(i=>i.sortie&&!i.ouvert).map(i=>Date.parse(i.sortie)-Date.now()).filter(d=>d>-600000);
+ if(n.length)t=setTimeout(async()=>{try{await load();if(!/^#(admin|contact)/.test(location.hash))render()}catch(e){minuteur()}},Math.min(Math.max(Math.min(...n)+1500,15000),2e9))}
+const eff=i=>i.ouvert?{...i,statut:'disponible',lien:i.prog}:i;
+const quand=i=>i.type==='jeu'&&i.sortie&&!i.ouvert?`<p>Sortie le ${esc(new Date(i.sortie).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}))}</p>`:'';
+const local=d=>d?new Date(Date.parse(d)-new Date(d).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
 const img=(u,a,c='cover')=>url(u)?`<img class="${c}" src="${url(u)}" alt="${esc(a)}" loading="lazy">`:'';
 const btn=i=>i.type!=='jeu'?(url(i.lien)?`<a class="btn" href="${url(i.lien)}" target="_blank" rel="noopener">Voir le projet</a>`:'')
  :i.statut==='disponible'&&url(i.lien)?`<a class="btn" href="${url(i.lien)}" target="_blank" rel="noopener">TESTER LE JEU</a>`:'<button class="btn" disabled>TESTER LE JEU</button>';
-const card=i=>`<article class="card">${img(i.image,i.titre)}<h3>${esc(i.titre)}</h3><p class="mut">${esc([i.plateforme,i.type==='jeu'?ST[i.statut]:''].filter(Boolean).join(' · '))}</p><p>${esc(i.description)}</p><a class="btn alt" href="#fiche/${i.id}">Détails</a>${btn(i)}</article>`;
+const card=x=>{const i=eff(x);return `<article class="card">${img(i.image,i.titre)}<h3>${esc(i.titre)}</h3><p class="mut">${esc([i.plateforme,i.type==='jeu'?ST[i.statut]:''].filter(Boolean).join(' · '))}</p><p>${esc(i.description)}</p><a class="btn alt" href="#fiche/${i.id}">Détails</a>${btn(i)}${quand(i)}</article>`};
 const list=(a)=>a.length?`<div class="grid">${a.map(card).join('')}</div>`:'<p class="mut">Contenu à venir.</p>';
 const media=u=>!url(u)?'':/\.(mp4|webm)$/i.test(u)?`<video controls preload="metadata" src="${url(u)}"></video>`:/\.(jpe?g|png|webp)$/i.test(u)?img(u,'Capture',''):`<a class="btn alt" href="${url(u)}" target="_blank" rel="noopener">Voir la vidéo</a>`;
 const bloc=(t,v)=>v?`<section class="card"><h2>${t}</h2><p class="pre">${esc(v)}</p></section><br>`:'';
@@ -51,7 +60,7 @@ const views={
  creations:()=>`<h1>Créations</h1>${list(of('creation'))}`,
  competences:()=>`<h1>Compétences</h1><div class="grid">${of('competence').map(i=>`<article class="card"><h3>${esc(i.titre)}</h3><p>${esc(i.description)}</p></article>`).join('')||'Contenu à venir.'}</div>`,
  profil:()=>`<h1>${esc(p.nom||'Mon profil')}</h1>${img(p.photo,p.nom,'')}${bloc('Présentation',p.bio)}${bloc('Parcours et expériences',p.parcours)}${bloc('Ambitions',p.ambitions)}`,
- fiche:id=>{const i=items.find(x=>x.id===id);return i?`<h1>${esc(i.titre)}</h1>${img(i.image,i.titre)}<p class="mut">${esc(i.plateforme)} ${i.type==='jeu'?'· '+ST[i.statut]:''}</p>${btn(i)}${bloc('Description',i.description)}${bloc('Compte rendu de test',i.compte_rendu)}${bloc('Fonctionnalités examinées',i.fonctionnalites)}${bloc('Observations',i.observations)}<div class="grid">${(i.medias||'').split('\n').map(u=>media(u.trim())).join('')}</div>`:'<h1>Introuvable</h1>'},
+ fiche:id=>{const x=items.find(x=>x.id===id),i=x&&eff(x);return i?`<h1>${esc(i.titre)}</h1>${img(i.image,i.titre)}<p class="mut">${esc(i.plateforme)} ${i.type==='jeu'?'· '+ST[i.statut]:''}</p>${btn(i)}${quand(i)}${bloc('Description',i.description)}${bloc('Compte rendu de test',i.compte_rendu)}${bloc('Fonctionnalités examinées',i.fonctionnalites)}${bloc('Observations',i.observations)}<div class="grid">${(i.medias||'').split('\n').map(u=>media(u.trim())).join('')}</div>`:'<h1>Introuvable</h1>'},
  contact:()=>`<h1>Contact</h1><form id="fc" class="card"><label>Nom<input name="nom" required maxlength="100"></label><label>E-mail<input name="email" type="email" required></label><label>Message<textarea name="message" rows="6" required minlength="10" maxlength="4000"></textarea></label><input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="mut">Vos coordonnées servent uniquement à vous répondre.</p><button class="btn">Envoyer</button><p role="status"></p></form>`,
  admin:()=>admin?adminView():`<h1>Administration</h1><form id="fl" class="card"><label>E-mail<input name="email" type="email" required></label><label>Mot de passe<input name="password" type="password" required></label><button class="btn">Connexion</button><p role="status"></p></form>`
 };
@@ -64,7 +73,7 @@ const opts=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${k===v?'
 const check=(n,l,v)=>`<p><label><input type="checkbox" name="${n}" ${v?'checked':''}>${l}</label></p>`;
 function adminView(id){const i=items.find(x=>x.id===id)||{type:'jeu',statut:'developpement'};
  return `<h1>Administration</h1><button class="btn alt" data-act="out">Déconnexion</button><button class="btn alt" data-act="new">Nouvel élément</button>
-<form id="fi" class="card" data-id="${i.id||''}"><h2>${i.id?'Modifier':'Ajouter'}</h2><label>Type<select name="type">${opts({jeu:'Jeu',creation:'Création',competence:'Compétence'},i.type)}</select></label><label>Statut (jeux)<select name="statut">${opts(ST,i.statut)}</select></label>${Object.entries(F).map(([k,l])=>field(k,l,i[k])).join('')}${check('officiel','Je confirme que ce lien est officiel et public',i.lien)}${check('vedette','Mettre à la une',i.vedette)}${check('publie','Publier sur le site',i.publie)}<button class="btn">Enregistrer</button><p role="status"></p></form>
+<form id="fi" class="card" data-id="${i.id||''}"><h2>${i.id?'Modifier':'Ajouter'}</h2><label>Type<select name="type">${opts({jeu:'Jeu',creation:'Création',competence:'Compétence'},i.type)}</select></label><label>Statut (jeux)<select name="statut">${opts(ST,i.statut)}</select></label>${Object.entries(F).map(([k,l])=>field(k,l,k==='lien'?i.lien||i.prog:i[k])).join('')}<label>Sortie programmée (facultatif)<input type="datetime-local" name="sortie" value="${local(i.sortie)}"></label>${check('officiel','Je confirme que ce lien est officiel (public dès sa sortie)',i.lien||i.prog)}${check('vedette','Mettre à la une',i.vedette)}${check('publie','Publier sur le site',i.publie)}<button class="btn">Enregistrer</button><p role="status"></p></form>
 <h2>Contenus</h2>${items.map(x=>`<p class="card">${esc(x.titre)} <span class="mut">(${x.type}${x.publie?'':', brouillon'})</span><br><button class="btn alt" data-edit="${x.id}">Modifier</button><button class="btn alt" data-del="${x.id}">Supprimer</button></p>`).join('')}
 <form id="fp" class="card"><h2>Profil</h2>${Object.entries(PF).map(([k,l])=>field(k,l,p[k])).join('')}<button class="btn">Enregistrer le profil</button><p role="status"></p></form><h2>Messages reçus</h2><div id="msgs"></div>`}
 async function messages(){const m=ok(await db.from('messages').select('*').order('cree_le',{ascending:false}));
@@ -85,9 +94,13 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,s=f.
  else if(f.id==='fl'){ok(await db.auth.signInWithPassword(d));await load();if(!admin){await db.auth.signOut();throw Error('Compte non autorisé')}render()}
  else if(f.id==='fp'){ok(await db.from('profil').update(d).eq('id',1).select().single());await load();render()}
  else{for(const k of ['vedette','publie'])d[k]=!!d[k];d.lien=d.lien.trim();
-  if(d.lien&&d.type==='jeu'&&d.statut!=='disponible')throw Error('Retirez le lien : le jeu n’est pas « Disponible ».');
-  if(d.lien&&(!d.officiel||!url(d.lien)))throw Error('Lien https et confirmation officielle obligatoires.');delete d.officiel;
-  ok(await(f.dataset.id?db.from('items').update(d).eq('id',f.dataset.id):db.from('items').insert(d)).select().single());await load();render()}
+  d.sortie=d.type==='jeu'&&d.sortie?new Date(d.sortie).toISOString():null;
+  if(d.sortie&&!d.lien)throw Error('Ajoutez le lien qui s’ouvrira à la sortie.');
+  if(d.sortie&&d.statut==='disponible')d.statut='bientot';
+  if(d.lien&&d.type==='jeu'&&d.statut!=='disponible'&&!d.sortie)throw Error('Jeu pas encore disponible : indiquez une « Sortie programmée ».');
+  if(d.lien&&(!d.officiel||!url(d.lien)))throw Error('Lien https et confirmation officielle obligatoires.');delete d.officiel;const prog=d.sortie?d.lien:'';if(prog)d.lien='';
+  const row=ok(await(f.dataset.id?db.from('items').update(d).eq('id',f.dataset.id):db.from('items').insert(d)).select().single());f.dataset.id=row.id;
+  ok(await(prog?db.from('liens').upsert({item_id:row.id,lien:prog}):db.from('liens').delete().eq('item_id',row.id)));await load();render()}
  }catch(x){s.textContent='Erreur : '+x.message}b.disabled=false});
 app.addEventListener('click',async e=>{const d=e.target.dataset;try{
  if(d.edit){app.innerHTML=adminView(d.edit);messages();scrollTo(0,0)}
