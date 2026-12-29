@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js 'sha256-wM4DOFZq8JnvwWJNAe9kUaHNKJCjMV9eRJhE3pGFZOE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js 'sha256-MSveh5YqjivCz2xk+X/fXshDY0+pW3sKsSnOCKpjpTU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio — Testeur de jeux vidéo et créateur numérique</title>
@@ -31,10 +31,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const url=u=>/^https:\/\/\S+$/.test(u||'')?esc(u):'';
 const ST={disponible:'Disponible',developpement:'En développement',bientot:'Bientôt disponible',prive:'Test privé'};
 const PAGES={accueil:'Accueil',jeux:'Jeux testés',creations:'Créations',competences:'Compétences',profil:'Profil',contact:'Contact'};
-let db,items=[],p={},admin=false;
+let db,items=[],p={},admin=false,besoinCode=false,a2f=false;
 const ok=r=>{if(r.error)throw r.error;return r.data};
 async function load(){
  const s=ok(await db.auth.getSession()).session;
+ const n=s?ok(await db.auth.mfa.getAuthenticatorAssuranceLevel()):{};
+ a2f=n.nextLevel==='aal2';besoinCode=a2f&&n.currentLevel!=='aal2';
  admin=!!s&&ok(await db.rpc('is_admin'));
  items=ok(await db.from('items').select('*').order('cree_le',{ascending:false}));
  p=ok(await db.from('profil').select('*').single());
@@ -64,9 +66,11 @@ const views={
  profil:()=>`<h1>${esc(p.nom||'Mon profil')}</h1>${img(p.photo,p.nom,'')}${bloc('Présentation',p.bio)}${bloc('Parcours et expériences',p.parcours)}${bloc('Ambitions',p.ambitions)}`,
  fiche:id=>{const x=items.find(x=>x.id===id),i=x&&eff(x);return i?`<h1>${esc(i.titre)}</h1>${img(i.image,i.titre)}<p class="mut">${esc(i.plateforme)} ${i.type==='jeu'?'· '+ST[i.statut]:''}</p>${btn(i)}${quand(i)}${bloc('Description',i.description)}${bloc('Compte rendu de test',i.compte_rendu)}${bloc('Fonctionnalités examinées',i.fonctionnalites)}${bloc('Observations',i.observations)}<div class="grid">${(i.medias||'').split('\n').map(u=>media(u.trim())).join('')}</div>`:'<h1>Introuvable</h1>'},
  contact:()=>`<h1>Contact</h1><form id="fc" class="card"><label>Nom<input name="nom" required maxlength="100"></label><label>E-mail<input name="email" type="email" required></label><label>Message<textarea name="message" rows="6" required minlength="10" maxlength="4000"></textarea></label><input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="mut">Vos coordonnées servent uniquement à vous répondre.</p><button class="btn">Envoyer</button><p role="status"></p></form>`,
- admin:()=>admin?adminView():`<h1>Administration</h1><form id="fl" class="card"><label>E-mail<input name="email" type="email" required></label><label>Mot de passe<input name="password" type="password" required></label><button class="btn">Connexion</button><p role="status"></p></form>`
+ admin:()=>besoinCode?`<h1>Vérification</h1><form id="fm" class="card">${champCode}<button class="btn">Valider</button><p role="status"></p></form><button class="btn alt" data-act="out">Annuler</button>`:admin?adminView():`<h1>Administration</h1><form id="fl" class="card"><label>E-mail<input name="email" type="email" required></label><label>Mot de passe<input name="password" type="password" required></label><button class="btn">Connexion</button><p role="status"></p></form>`
 };
 // administration
+const champCode='<label>Code à 6 chiffres de l’application<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label>';
+const securite=()=>`<div class="card"><h2>Sécurité</h2>${a2f?'<p>Double authentification active.</p>':'<button class="btn" data-act="mfa">Activer la double authentification</button><div id="mfa"></div>'}<form id="fw"><label>Nouveau mot de passe<input type="password" name="password" minlength="14" autocomplete="new-password" required></label><button class="btn">Changer le mot de passe</button><p role="status"></p></form></div>`;
 const F={titre:'Titre',description:'Description',plateforme:'Plateforme',compte_rendu:'Compte rendu',fonctionnalites:'Fonctionnalités examinées',observations:'Observations',image:'Image de couverture (lien https)',medias:'Captures et vidéos (un lien par ligne)',lien:'Lien officiel'};
 const PF={nom:'Nom',titre:'Titre professionnel',bio:'Présentation',parcours:'Parcours',ambitions:'Ambitions',photo:'Photo (lien https)'};
 const LONG=['description','compte_rendu','fonctionnalites','observations','medias','bio','parcours','ambitions'];
@@ -77,7 +81,7 @@ function adminView(id){const i=items.find(x=>x.id===id)||{type:'jeu',statut:'dev
  return `<h1>Administration</h1><button class="btn alt" data-act="out">Déconnexion</button><button class="btn alt" data-act="new">Nouvel élément</button>
 <form id="fi" class="card" data-id="${i.id||''}"><h2>${i.id?'Modifier':'Ajouter'}</h2><label>Type<select name="type">${opts({jeu:'Jeu',creation:'Création',competence:'Compétence'},i.type)}</select></label><label>Statut (jeux)<select name="statut">${opts(ST,i.statut)}</select></label>${Object.entries(F).map(([k,l])=>field(k,l,k==='lien'?i.lien||i.prog:i[k])).join('')}<label>Sortie programmée (facultatif)<input type="datetime-local" name="sortie" value="${local(i.sortie)}"></label>${check('officiel','Je confirme que ce lien est officiel (public dès sa sortie)',i.lien||i.prog)}${check('vedette','Mettre à la une',i.vedette)}${check('publie','Publier sur le site',i.publie)}<button class="btn">Enregistrer</button><p role="status"></p></form>
 <h2>Contenus</h2>${items.map(x=>`<p class="card">${esc(x.titre)} <span class="mut">(${x.type}${x.publie?'':', brouillon'})</span><br><button class="btn alt" data-edit="${x.id}">Modifier</button><button class="btn alt" data-del="${x.id}">Supprimer</button></p>`).join('')}
-<form id="fp" class="card"><h2>Profil</h2>${Object.entries(PF).map(([k,l])=>field(k,l,p[k])).join('')}<button class="btn">Enregistrer le profil</button><p role="status"></p></form><h2>Messages reçus</h2><div id="msgs"></div>`}
+<form id="fp" class="card"><h2>Profil</h2>${Object.entries(PF).map(([k,l])=>field(k,l,p[k])).join('')}<button class="btn">Enregistrer le profil</button><p role="status"></p></form><h2>Messages reçus</h2><div id="msgs"></div><br>${securite()}`}
 async function messages(){const m=ok(await db.from('messages').select('*').order('cree_le',{ascending:false}));
  $('#msgs').innerHTML=m.map(x=>`<p class="card"><b>${esc(x.nom)}</b> · ${esc(x.email)}<br><span class="pre">${esc(x.message)}</span><br><button class="btn alt" data-msg="${x.id}">Supprimer</button></p>`).join('')||'Aucun message.'}
 function render(){const [v,id]=location.hash.slice(1).split('/'),k=views[v]?v:'accueil';
@@ -93,7 +97,10 @@ app.addEventListener('change',async e=>{const t=e.target,f=t.files?.[0];if(!t.da
 app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,s=f.querySelector('[role=status]'),b=f.querySelector('button:not([type])'),d=Object.fromEntries([...new FormData(f)].filter(([,v])=>typeof v==='string'));
  b.disabled=true;s.textContent='Envoi…';try{
  if(f.id==='fc'){if(!d.site){delete d.site;ok(await db.from('messages').insert(d))}f.reset();s.textContent='Message envoyé, merci.'}
- else if(f.id==='fl'){ok(await db.auth.signInWithPassword(d));await load();if(!admin){await db.auth.signOut();throw Error('Compte non autorisé')}render()}
+ else if(f.id==='fl'){ok(await db.auth.signInWithPassword(d));await load();if(!admin&&!besoinCode){await db.auth.signOut();throw Error('Compte non autorisé')}render()}
+ else if(f.id==='fm'){const factorId=ok(await db.auth.mfa.listFactors()).totp[0].id;ok(await db.auth.mfa.challengeAndVerify({factorId,code:d.code}));await load();render()}
+ else if(f.id==='fe'){ok(await db.auth.mfa.challengeAndVerify({factorId:f.dataset.factor,code:d.code}));await load();render()}
+ else if(f.id==='fw'){ok(await db.auth.updateUser(d));f.reset();s.textContent='Mot de passe changé.'}
  else if(f.id==='fp'){ok(await db.from('profil').update(d).eq('id',1).select().single());await load();render()}
  else{for(const k of ['vedette','publie'])d[k]=!!d[k];d.lien=d.lien.trim();
   d.sortie=d.type==='jeu'&&d.sortie?new Date(d.sortie).toISOString():null;
@@ -107,6 +114,9 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,s=f.
 app.addEventListener('click',async e=>{const d=e.target.dataset;try{
  if(d.edit){app.innerHTML=adminView(d.edit);messages();scrollTo(0,0)}
  if(d.act==='new')render();
+ if(d.act==='mfa'){for(const x of ok(await db.auth.mfa.listFactors()).all)if(x.status!=='verified')ok(await db.auth.mfa.unenroll({factorId:x.id}));
+  const m=ok(await db.auth.mfa.enroll({factorType:'totp',friendlyName:'Portfolio'}));
+  $('#mfa').innerHTML=`<p>Dans Google Authenticator : + puis « Saisir une clé de configuration ». Copiez cette clé :</p><p><b>${esc(m.totp.secret)}</b></p><form id="fe" data-factor="${esc(m.id)}">${champCode}<button class="btn">Confirmer</button><p role="status"></p></form>`}
  if(d.act==='out'){await db.auth.signOut();await load();render()}
  if((d.del||d.msg)&&confirm('Supprimer définitivement ?')){ok(await db.from(d.del?'items':'messages').delete().eq('id',d.del||d.msg));await load();render()}
 }catch(x){fail(x)}});
