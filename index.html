@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js 'sha256-9ztTi1vSUhTYpzF2H/S4Sf25oNu2ZW6RlI7Nr9MoR2Q='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-RV2rqZgbNHnNfgFdr5LymozADblauaBZflo4lytrIBs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio — Testeur de jeux vidéo et créateur numérique</title>
@@ -23,7 +23,7 @@ input,textarea,select{width:100%;padding:11px;margin:4px 0 12px;background:#0f13
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <nav aria-label="Navigation"></nav><main id="app" aria-live="polite">Chargement…</main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
@@ -67,7 +67,7 @@ const views={
  fiche:id=>{const x=items.find(x=>x.id===id),i=x&&eff(x);return i?`<h1>${esc(i.titre)}</h1>${img(i.image,i.titre)}<p class="mut">${esc(i.plateforme)} ${i.type==='jeu'?'· '+ST[i.statut]:''}</p>${btn(i)}${quand(i)}${bloc('Description',i.description)}${bloc('Compte rendu de test',i.compte_rendu)}${bloc('Fonctionnalités examinées',i.fonctionnalites)}${bloc('Observations',i.observations)}<div class="grid">${(i.medias||'').split('\n').map(u=>media(u.trim())).join('')}</div>`:'<h1>Introuvable</h1>'},
  contact:()=>`<h1>Contact</h1><form id="fc" class="card"><label>Nom<input name="nom" required maxlength="100"></label><label>E-mail<input name="email" type="email" required></label><label>Message<textarea name="message" rows="6" required minlength="10" maxlength="4000"></textarea></label><label>Lien de votre jeu à tester (facultatif, https)<input name="lien_jeu" type="url" pattern="https://.*" maxlength="490"></label><input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="mut">Vos coordonnées servent uniquement à vous répondre.</p><button class="btn">Envoyer</button><p role="status"></p></form>${fils().map((j,n)=>`<a class="btn alt" href="#suivi/${esc(j)}">Ma conversation ${n+1}</a>`).join('')}`,
  suivi:j=>`<h1>Conversation</h1><p class="mut">Gardez ce lien privé pour lire les réponses : <br>${esc(lienFil(j||''))}</p><div id="fil">Chargement…</div><form id="fr" class="card" data-jeton="${esc(j)}">${champRep}</form>`,
- admin:()=>besoinCode?`<h1>Vérification</h1><form id="fm" class="card">${champCode}<button class="btn">Valider</button><p role="status"></p></form><button class="btn alt" data-act="out">Annuler</button>`:admin?adminView():`<h1>Administration</h1><form id="fl" class="card"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Connexion</button><p role="status"></p></form>`
+ admin:()=>besoinCode?`<h1>Vérification</h1><form id="fm" class="card">${champCode}<button class="btn">Valider</button><p role="status"></p></form><button class="btn alt" data-act="out">Annuler</button>`:admin?adminView():`<h1>Administration</h1><form id="fl" class="card"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Connexion</button><button type="button" class="btn alt" data-act="empreinte">👆 Empreinte / Face ID</button><p role="status"></p></form>`
 };
 // conversations
 const UUID=/^[0-9a-f-]{36}$/;
@@ -85,7 +85,7 @@ setInterval(()=>{if(document.hidden||!db)return;const [v,j]=location.hash.slice(
  if(v==='suivi')majFil(j).catch(()=>{});else if(v==='admin'&&admin)majReponses().catch(()=>{})},8000);
 // administration
 const champCode='<label>Code à 6 chiffres de l’application<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label>';
-const securite=()=>`<div class="card"><h2>Sécurité</h2>${a2f?'<p>Double authentification active.</p>':'<button class="btn" data-act="mfa">Activer la double authentification</button><div id="mfa"></div>'}<form id="fw"><label>Nouveau mot de passe<input type="password" name="password" minlength="14" autocomplete="new-password" required></label>${a2f?champCode:''}<button class="btn">Changer le mot de passe</button><p role="status"></p></form></div>`;
+const securite=()=>`<div class="card"><h2>Sécurité</h2><button class="btn" data-act="cle">👆 Ajouter mon empreinte / Face ID</button>${a2f?'<p>Double authentification active.</p>':'<button class="btn" data-act="mfa">Activer la double authentification</button><div id="mfa"></div>'}<form id="fw"><label>Nouveau mot de passe<input type="password" name="password" minlength="14" autocomplete="new-password" required></label>${a2f?champCode:''}<button class="btn">Changer le mot de passe</button><p role="status"></p></form></div>`;
 const F={titre:'Titre',description:'Description',plateforme:'Plateforme',compte_rendu:'Compte rendu',fonctionnalites:'Fonctionnalités examinées',observations:'Observations',image:'Image de couverture (lien https)',medias:'Captures et vidéos (un lien par ligne)',lien:'Lien officiel'};
 const PF={nom:'Nom',titre:'Titre professionnel',bio:'Présentation',parcours:'Parcours',ambitions:'Ambitions',photo:'Photo (lien https)'};
 const LONG=['description','compte_rendu','fonctionnalites','observations','medias','bio','parcours','ambitions'];
@@ -134,6 +134,8 @@ app.addEventListener('click',async e=>{const d=e.target.dataset;try{
  if(d.act==='mfa'){for(const x of ok(await db.auth.mfa.listFactors()).all)if(x.status!=='verified')ok(await db.auth.mfa.unenroll({factorId:x.id}));
   const m=ok(await db.auth.mfa.enroll({factorType:'totp',friendlyName:'Portfolio'}));
   $('#mfa').innerHTML=`<p>Dans Google Authenticator : + puis « Saisir une clé de configuration ». Copiez cette clé :</p><p><b>${esc(m.totp.secret)}</b></p><form id="fe" data-factor="${esc(m.id)}">${champCode}<button class="btn">Confirmer</button><p role="status"></p></form>`}
+ if(d.act==='empreinte'){ok(await db.auth.signInWithPasskey());await load();if(!admin&&!besoinCode){await db.auth.signOut();throw Error('Compte non autorisé')}render()}
+ if(d.act==='cle'){choix=true;try{ok(await db.auth.registerPasskey());alert('✅ Empreinte / Face ID enregistré.')}finally{choix=false}}
  if(d.act==='out'){await db.auth.signOut();await load();render()}
  if((d.del||d.msg)&&confirm('Supprimer définitivement ?')){ok(await db.from(d.del?'items':'messages').delete().eq('id',d.del||d.msg));await load();render()}
 }catch(x){fail(x)}});
@@ -145,5 +147,5 @@ document.addEventListener('visibilitychange',async()=>{if(!document.hidden){choi
  if(admin&&a2f&&!choix){try{await quitter()}catch(e){}render()}});
 (async()=>{if(top!==self){app.textContent='Affichage dans un cadre refusé.';return}try{if(!CONFIG.url||!CONFIG.key){app.innerHTML='<h1>Configuration requise</h1><p>Renseignez config.js (voir LISEZMOI).</p>';return}
  try{localStorage.removeItem('sb-'+new URL(CONFIG.url).hostname.split('.')[0]+'-auth-token')}catch(e){}
- db=supabase.createClient(CONFIG.url,CONFIG.key,{auth:{persistSession:false}});await load();render()}catch(e){app.textContent='Site momentanément indisponible : '+e.message}})();
+ db=supabase.createClient(CONFIG.url,CONFIG.key,{auth:{persistSession:false,experimental:{passkey:true}}});await load();render()}catch(e){app.textContent='Site momentanément indisponible : '+e.message}})();
 </script></body></html>
