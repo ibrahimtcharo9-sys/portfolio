@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-rVgbdVjlleeSVa5dExFaEf/5kMjlSoJD0zpJZS61gJs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-x+v3D1E1Kd5dSV8uDK0IeS16rU9RgNFjCIU07DKm1Cc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio — Testeur de jeux vidéo et créateur numérique</title>
@@ -66,7 +66,7 @@ const views={
  profil:()=>`<h1>${esc(p.nom||'Mon profil')}</h1>${img(p.photo,p.nom,'')}${bloc('Présentation',p.bio)}${bloc('Parcours et expériences',p.parcours)}${bloc('Ambitions',p.ambitions)}`,
  fiche:id=>{const x=items.find(x=>x.id===id),i=x&&eff(x);return i?`<h1>${esc(i.titre)}</h1>${img(i.image,i.titre)}<p class="mut">${esc(i.plateforme)} ${i.type==='jeu'?'· '+ST[i.statut]:''}</p>${btn(i)}${quand(i)}${bloc('Description',i.description)}${bloc('Compte rendu de test',i.compte_rendu)}${bloc('Fonctionnalités examinées',i.fonctionnalites)}${bloc('Observations',i.observations)}<div class="grid">${(i.medias||'').split('\n').map(u=>media(u.trim())).join('')}</div>`:'<h1>Introuvable</h1>'},
  contact:()=>`<h1>Contact</h1><form id="fc" class="card"><label>Nom<input name="nom" required maxlength="100"></label><label>E-mail<input name="email" type="email" required></label><label>Message<textarea name="message" rows="6" required minlength="10" maxlength="4000"></textarea></label><label>Lien de votre jeu à tester (facultatif, https)<input name="lien_jeu" type="url" pattern="https://.*" maxlength="490"></label><input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="mut">Vos coordonnées servent uniquement à vous répondre.</p><button class="btn">Envoyer</button><p role="status"></p></form>${fils().map((j,n)=>`<a class="btn alt" href="#suivi/${esc(j)}">Ma conversation ${n+1}</a>`).join('')}`,
- suivi:j=>`<h1>Conversation</h1><p class="mut">Gardez ce lien privé pour lire les réponses : <br>${esc(lienFil(j||''))}</p><div id="fil">Chargement…</div><form id="fr" class="card" data-jeton="${esc(j)}">${champRep}</form>`,
+ suivi:j=>`<h1>Conversation</h1><p class="mut">Gardez ce lien privé pour lire les réponses : <br>${esc(lienFil(j||''))}</p><p><button class="btn" data-notif="${esc(j)}">🔔 Me prévenir quand on me répond</button></p><div id="fil">Chargement…</div><form id="fr" class="card" data-jeton="${esc(j)}">${champRep}</form>`,
  admin:()=>besoinCode?`<h1>Vérification</h1><form id="fm" class="card">${champCode}<button class="btn">Valider</button><p role="status"></p></form><button class="btn alt" data-act="out">Annuler</button>`:admin?adminView():!empreinte?`<h1>Administration</h1><div class="card"><p>Étape 1 sur 3</p><button class="btn" data-act="empreinte">👆 Empreinte / Face ID</button></div>`:`<h1>Administration</h1><form id="fl" class="card"><p>Étape 2 sur 3</p><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Connexion</button><p role="status"></p></form>`
 };
 // conversations
@@ -84,6 +84,14 @@ async function majReponses(){const R=ok(await db.from('reponses').select('*').or
 setInterval(()=>{if(document.hidden||!db)return;const [v,j]=location.hash.slice(1).split('/');
  if(v==='suivi')majFil(j).catch(()=>{});else if(v==='admin'&&admin)majReponses().catch(()=>{})},8000);
 const presentation=i=>field('titre',i.type==='competence'?'Nom de la compétence':'Nom de la création',i.titre)+field('description','Présentation',i.description)+(i.type==='creation'?field('image','Image (facultatif, lien https)',i.image)+field('lien','Lien du projet (facultatif, https)',i.lien)+check('vedette','Mettre à la une',i.vedette):'')+check('publie','Publier sur le site',i.publie);
+// notifications
+async function activerNotifications(j){
+ if(!('serviceWorker' in navigator)||!('PushManager' in window))throw Error('Ouvrez cette page dans Chrome (sur iPhone : ajoutez d’abord le site à l’écran d’accueil).');
+ if(await Notification.requestPermission()!=='granted')throw Error('Notifications refusées. Autorisez-les dans les réglages du navigateur.');
+ await navigator.serviceWorker.register('sw.js');const reg=await navigator.serviceWorker.ready;
+ const {cle}=ok(await db.functions.invoke('notifier',{body:{}}));
+ const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:cle});
+ ok(await db.rpc('abonner',{j,s:sub.toJSON()}))}
 // administration
 const champCode='<label>Code à 6 chiffres de l’application<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label>';
 const securite=()=>`<div class="card"><h2>Sécurité</h2><button class="btn" data-act="cle">👆 Ajouter mon empreinte / Face ID</button>${a2f?'<p>Double authentification active.</p>':'<button class="btn" data-act="mfa">Activer la double authentification</button><div id="mfa"></div>'}<form id="fw"><label>Nouveau mot de passe<input type="password" name="password" minlength="14" autocomplete="new-password" required></label>${a2f?champCode:''}<button class="btn">Changer le mot de passe</button><p role="status"></p></form></div>`;
@@ -118,7 +126,7 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,s=f.
  if(f.id==='fc'){if(!d.site){delete d.site;d.jeton=crypto.randomUUID();ok(await db.from('messages').insert(d));garder(d.jeton);location.hash='suivi/'+d.jeton}}
  else if(f.id==='fl'){ok(await db.auth.signInWithPassword(d));await load();if(!admin&&!besoinCode){await db.auth.signOut();throw Error('Compte non autorisé')}render()}
  else if(f.id==='fr'){if(f.dataset.jeton){ok(await db.rpc('ecrire_fil',{j:f.dataset.jeton,t:d.texte}));f.reset();await majFil(f.dataset.jeton)}
-  else{ok(await db.from('reponses').insert({message_id:f.dataset.m,texte:d.texte}));f.reset();await majReponses()}s.textContent='Envoyé.'}
+  else{ok(await db.from('reponses').insert({message_id:f.dataset.m,texte:d.texte}));f.reset();await majReponses();const n=await db.functions.invoke('notifier',{body:{message_id:Number(f.dataset.m)}});s.textContent=n.data?.envoyes?'Envoyé, la personne est notifiée.':'Envoyé. Pas de notification : la personne ne l’a pas activée.';b.disabled=false;return}s.textContent='Envoyé.'}
  else if(f.id==='fm'){const factorId=ok(await db.auth.mfa.listFactors()).totp[0].id;ok(await db.auth.mfa.challengeAndVerify({factorId,code:d.code}));await load();if(!admin){await quitter();render();throw Error('Accès refusé : recommencez par l’empreinte.')}render()}
  else if(f.id==='fe'){ok(await db.auth.mfa.challengeAndVerify({factorId:f.dataset.factor,code:d.code}));await load();render()}
  else if(f.id==='fw'){if(a2f){const factorId=ok(await db.auth.mfa.listFactors()).totp[0].id;ok(await db.auth.mfa.challengeAndVerify({factorId,code:d.code}))}ok(await db.auth.updateUser({password:d.password}));f.reset();s.textContent='Mot de passe changé.'}
@@ -140,6 +148,7 @@ app.addEventListener('click',async e=>{const d=e.target.dataset;try{
   $('#mfa').innerHTML=`<p>Dans Google Authenticator : + puis « Saisir une clé de configuration ». Copiez cette clé :</p><p><b>${esc(m.totp.secret)}</b></p><form id="fe" data-factor="${esc(m.id)}">${champCode}<button class="btn">Confirmer</button><p role="status"></p></form>`}
  if(d.act==='empreinte'){ok(await db.auth.signInWithPasskey());await db.auth.signOut({scope:'local'});empreinte=true;await load();render()}
  if(d.act==='cle'){choix=true;try{ok(await db.auth.registerPasskey());alert('✅ Empreinte / Face ID enregistré.')}finally{choix=false}}
+ if(d.notif){await activerNotifications(d.notif);e.target.textContent='✅ Notifications activées';e.target.disabled=true}
  if(d.act==='out'){empreinte=false;await db.auth.signOut();await load();render()}
  if((d.del||d.msg)&&confirm('Supprimer définitivement ?')){ok(await db.from(d.del?'items':'messages').delete().eq('id',d.del||d.msg));await load();render()}
 }catch(x){fail(x)}});
