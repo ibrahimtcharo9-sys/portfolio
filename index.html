@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-RV2rqZgbNHnNfgFdr5LymozADblauaBZflo4lytrIBs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-xzFUBtBYpnopg9eJ4O3rEPiVKASuJfBxvned9q7+tEw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio — Testeur de jeux vidéo et créateur numérique</title>
@@ -67,7 +67,7 @@ const views={
  fiche:id=>{const x=items.find(x=>x.id===id),i=x&&eff(x);return i?`<h1>${esc(i.titre)}</h1>${img(i.image,i.titre)}<p class="mut">${esc(i.plateforme)} ${i.type==='jeu'?'· '+ST[i.statut]:''}</p>${btn(i)}${quand(i)}${bloc('Description',i.description)}${bloc('Compte rendu de test',i.compte_rendu)}${bloc('Fonctionnalités examinées',i.fonctionnalites)}${bloc('Observations',i.observations)}<div class="grid">${(i.medias||'').split('\n').map(u=>media(u.trim())).join('')}</div>`:'<h1>Introuvable</h1>'},
  contact:()=>`<h1>Contact</h1><form id="fc" class="card"><label>Nom<input name="nom" required maxlength="100"></label><label>E-mail<input name="email" type="email" required></label><label>Message<textarea name="message" rows="6" required minlength="10" maxlength="4000"></textarea></label><label>Lien de votre jeu à tester (facultatif, https)<input name="lien_jeu" type="url" pattern="https://.*" maxlength="490"></label><input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="mut">Vos coordonnées servent uniquement à vous répondre.</p><button class="btn">Envoyer</button><p role="status"></p></form>${fils().map((j,n)=>`<a class="btn alt" href="#suivi/${esc(j)}">Ma conversation ${n+1}</a>`).join('')}`,
  suivi:j=>`<h1>Conversation</h1><p class="mut">Gardez ce lien privé pour lire les réponses : <br>${esc(lienFil(j||''))}</p><div id="fil">Chargement…</div><form id="fr" class="card" data-jeton="${esc(j)}">${champRep}</form>`,
- admin:()=>besoinCode?`<h1>Vérification</h1><form id="fm" class="card">${champCode}<button class="btn">Valider</button><p role="status"></p></form><button class="btn alt" data-act="out">Annuler</button>`:admin?adminView():`<h1>Administration</h1><form id="fl" class="card"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Connexion</button><button type="button" class="btn alt" data-act="empreinte">👆 Empreinte / Face ID</button><p role="status"></p></form>`
+ admin:()=>besoinCode?`<h1>Vérification</h1><form id="fm" class="card">${champCode}<button class="btn">Valider</button><p role="status"></p></form><button class="btn alt" data-act="out">Annuler</button>`:admin?adminView():!empreinte?`<h1>Administration</h1><div class="card"><p>Étape 1 sur 3</p><button class="btn" data-act="empreinte">👆 Empreinte / Face ID</button></div>`:`<h1>Administration</h1><form id="fl" class="card"><p>Étape 2 sur 3</p><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Connexion</button><p role="status"></p></form>`
 };
 // conversations
 const UUID=/^[0-9a-f-]{36}$/;
@@ -92,15 +92,18 @@ const LONG=['description','compte_rendu','fonctionnalites','observations','media
 const field=(k,l,v)=>`<label>${l}${LONG.includes(k)?`<textarea name="${k}" rows="4">${esc(v)}</textarea>`:`<input name="${k}" value="${esc(v)}">`}</label>${['image','medias','photo'].includes(k)?`<label class="mut">Ou importer un fichier<input type="file" data-to="${k}" accept="image/jpeg,image/png,image/webp${k==='medias'?',video/mp4,video/webm':''}"></label>`:''}`;
 const opts=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
 const check=(n,l,v)=>`<p><label><input type="checkbox" name="${n}" ${v?'checked':''}>${l}</label></p>`;
-function adminView(id){const i=items.find(x=>x.id===id)||{type:'jeu',statut:'developpement'};
- return `<h1>Administration</h1><button class="btn alt" data-act="out">Déconnexion</button><button class="btn alt" data-act="new">Nouvel élément</button>
-<details ${i.id?'open':''}><summary class="btn">➕ Ajouter / modifier un contenu</summary><form id="fi" class="card" data-id="${i.id||''}"><h2>${i.id?'Modifier':'Ajouter'}</h2><label>Type<select name="type">${opts({jeu:'Jeu',creation:'Création',competence:'Compétence'},i.type)}</select></label><label>Statut (jeux)<select name="statut">${opts(ST,i.statut)}</select></label>${Object.entries(F).map(([k,l])=>field(k,l,k==='lien'?i.lien||i.prog:i[k])).join('')}<label>Sortie programmée (facultatif)<input type="datetime-local" name="sortie" value="${local(i.sortie)}"></label>${check('officiel','Je confirme que ce lien est officiel (public dès sa sortie)',i.lien||i.prog)}${check('vedette','Mettre à la une',i.vedette)}${check('publie','Publier sur le site',i.publie)}<button class="btn">Enregistrer</button><p role="status"></p></form></details>
+function adminView(id,type){const i=items.find(x=>x.id===id)||{type:type||'jeu',statut:'developpement'};
+ return `<h1>Administration</h1><button class="btn alt" data-act="out">Déconnexion</button><p><button class="btn" data-new="jeu">➕ Jeu</button><button class="btn" data-new="competence">➕ Compétence</button><button class="btn" data-new="creation">➕ Création</button></p>
+<details ${i.id||type?'open':''}><summary class="btn alt">📝 Formulaire : ${({jeu:'jeu',creation:'création',competence:'compétence'})[i.type]}</summary><form id="fi" class="card" data-id="${i.id||''}"><h2>${i.id?'Modifier':'Ajouter'}</h2><label>Type<select name="type">${opts({jeu:'Jeu',creation:'Création',competence:'Compétence'},i.type)}</select></label><label>Statut (jeux)<select name="statut">${opts(ST,i.statut)}</select></label>${Object.entries(F).map(([k,l])=>field(k,l,k==='lien'?i.lien||i.prog:i[k])).join('')}<label>Sortie programmée (facultatif)<input type="datetime-local" name="sortie" value="${local(i.sortie)}"></label>${check('officiel','Je confirme que ce lien est officiel (public dès sa sortie)',i.lien||i.prog)}${check('vedette','Mettre à la une',i.vedette)}${check('publie','Publier sur le site',i.publie)}<button class="btn">Enregistrer</button><p role="status"></p></form></details>
 <details><summary class="btn alt">📚 Mes contenus (${items.length})</summary>${items.map(x=>`<p class="card">${esc(x.titre)} <span class="mut">(${x.type}${x.publie?'':', brouillon'})</span><br><button class="btn alt" data-edit="${x.id}">Modifier</button><button class="btn alt" data-del="${x.id}">Supprimer</button></p>`).join('')}</details>
 <details><summary class="btn alt">👤 Modifier mon profil</summary><form id="fp" class="card">${Object.entries(PF).map(([k,l])=>field(k,l,p[k])).join('')}<button class="btn">Enregistrer le profil</button><p role="status"></p></form></details><br><details><summary class="btn alt">✉️ Messages reçus</summary><div id="msgs"></div></details><details><summary class="btn alt">🔒 Sécurité</summary>${securite()}</details>`}
-async function messages(){const m=ok(await db.from('messages').select('*').order('cree_le',{ascending:false}));
- $('#msgs').innerHTML=m.map(x=>`<p class="card"><b>${esc(x.nom)}</b> · ${esc(x.email)}<br><span class="pre">${esc(x.message)}</span></p>${jeu(x.lien_jeu)}${url(x.lien_jeu)?'<p class="mut">Prudence : lien envoyé par un inconnu. N’y saisissez aucun mot de passe et n’installez aucun fichier douteux.</p>':''}<div data-rep="${x.id}"></div><form id="fr" data-m="${x.id}">${champRep}</form><p><a class="btn alt" href="mailto:${encodeURIComponent(x.email)}?body=${encodeURIComponent('Ma réponse est ici : '+lienFil(x.jeton))}">Prévenir par e-mail</a><button class="btn alt" data-msg="${x.id}">Supprimer</button></p><hr>`).join('')||'Aucun message.';await majReponses()}
-function render(){const [v,id]=location.hash.slice(1).split('/'),k=views[v]?v:'accueil';
- $('nav').innerHTML=Object.entries(PAGES).map(([h,l])=>`<a href="#${h}" class="${h===k?'on':''}">${l}</a>`).join('');
+async function messages(){const m=ok(await db.from('messages').select('*')),R=ok(await db.from('reponses').select('*').order('id'));
+ const G={};for(const x of m){const l=R.filter(y=>y.message_id===x.id).at(-1);x.date=Date.parse((l||x).cree_le);x.attend=!l||!l.de_admin;(G[x.email.toLowerCase()]??=[]).push(x)}
+ const jour=t=>new Date(t).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
+ const fil=x=>`<details class="card"><summary>${x.attend?'🔴 ':'✅ '}${jour(x.date)} — ${esc(x.message.slice(0,40))}</summary><p class="pre">${esc(x.message)}</p>${jeu(x.lien_jeu)}${url(x.lien_jeu)?'<p class="mut">Prudence : lien d’un inconnu. Aucun mot de passe, aucune installation douteuse.</p>':''}<div data-rep="${x.id}"></div><form id="fr" data-m="${x.id}">${champRep}</form><p><a class="btn alt" href="mailto:${encodeURIComponent(x.email)}?body=${encodeURIComponent('Ma réponse est ici : '+lienFil(x.jeton))}">Prévenir par e-mail</a><button class="btn alt" data-msg="${x.id}">Supprimer</button></p></details>`;
+ $('#msgs').innerHTML=Object.values(G).map(g=>g.sort((a,b)=>b.date-a.date)).sort((a,b)=>b[0].date-a[0].date).map(g=>`<details class="card"><summary>👤 ${esc(g[0].nom)} (${g.length})${g.some(x=>x.attend)?' 🔴 à répondre':''}<br><span class="mut">${esc(g[0].email)}</span></summary>${g.map(fil).join('')}</details><br>`).join('')||'Aucun message.';await majReponses()}
+function render(){const [v,id]=location.hash.slice(1).split('/'),k=admin?'admin':views[v]?v:'accueil';
+ $('nav').innerHTML=admin?'<a class="on" href="#admin">Administration</a>':Object.entries(PAGES).map(([h,l])=>`<a href="#${h}" class="${h===k?'on':''}">${l}</a>`).join('');
  app.innerHTML=views[k](id);document.title=(PAGES[k]||'Portfolio')+' — '+(p.nom||'Portfolio gaming');scrollTo(0,0);
  if(k==='admin'&&admin)messages().catch(fail);if(k==='suivi')majFil(id).catch(fail);}
 const fail=e=>alert('Erreur : '+e.message);
@@ -115,7 +118,7 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,s=f.
  else if(f.id==='fl'){ok(await db.auth.signInWithPassword(d));await load();if(!admin&&!besoinCode){await db.auth.signOut();throw Error('Compte non autorisé')}render()}
  else if(f.id==='fr'){if(f.dataset.jeton){ok(await db.rpc('ecrire_fil',{j:f.dataset.jeton,t:d.texte}));f.reset();await majFil(f.dataset.jeton)}
   else{ok(await db.from('reponses').insert({message_id:f.dataset.m,texte:d.texte}));f.reset();await majReponses()}s.textContent='Envoyé.'}
- else if(f.id==='fm'){const factorId=ok(await db.auth.mfa.listFactors()).totp[0].id;ok(await db.auth.mfa.challengeAndVerify({factorId,code:d.code}));await load();render()}
+ else if(f.id==='fm'){const factorId=ok(await db.auth.mfa.listFactors()).totp[0].id;ok(await db.auth.mfa.challengeAndVerify({factorId,code:d.code}));await load();if(!admin){await quitter();render();throw Error('Accès refusé : recommencez par l’empreinte.')}render()}
  else if(f.id==='fe'){ok(await db.auth.mfa.challengeAndVerify({factorId:f.dataset.factor,code:d.code}));await load();render()}
  else if(f.id==='fw'){if(a2f){const factorId=ok(await db.auth.mfa.listFactors()).totp[0].id;ok(await db.auth.mfa.challengeAndVerify({factorId,code:d.code}))}ok(await db.auth.updateUser({password:d.password}));f.reset();s.textContent='Mot de passe changé.'}
  else if(f.id==='fp'){ok(await db.from('profil').update(d).eq('id',1).select().single());await load();render();alert('✅ Profil enregistré.')}
@@ -130,18 +133,18 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,s=f.
  }catch(x){s.textContent='Erreur : '+x.message}b.disabled=false});
 app.addEventListener('click',async e=>{const d=e.target.dataset;try{
  if(d.edit){app.innerHTML=adminView(d.edit);messages();scrollTo(0,0)}
- if(d.act==='new'){render();app.querySelector('details').open=true}
+ if(d.new){app.innerHTML=adminView(null,d.new);messages();app.querySelector('details').scrollIntoView()}
  if(d.act==='mfa'){for(const x of ok(await db.auth.mfa.listFactors()).all)if(x.status!=='verified')ok(await db.auth.mfa.unenroll({factorId:x.id}));
   const m=ok(await db.auth.mfa.enroll({factorType:'totp',friendlyName:'Portfolio'}));
   $('#mfa').innerHTML=`<p>Dans Google Authenticator : + puis « Saisir une clé de configuration ». Copiez cette clé :</p><p><b>${esc(m.totp.secret)}</b></p><form id="fe" data-factor="${esc(m.id)}">${champCode}<button class="btn">Confirmer</button><p role="status"></p></form>`}
- if(d.act==='empreinte'){ok(await db.auth.signInWithPasskey());await load();if(!admin&&!besoinCode){await db.auth.signOut();throw Error('Compte non autorisé')}render()}
+ if(d.act==='empreinte'){ok(await db.auth.signInWithPasskey());await db.auth.signOut({scope:'local'});empreinte=true;await load();render()}
  if(d.act==='cle'){choix=true;try{ok(await db.auth.registerPasskey());alert('✅ Empreinte / Face ID enregistré.')}finally{choix=false}}
- if(d.act==='out'){await db.auth.signOut();await load();render()}
+ if(d.act==='out'){empreinte=false;await db.auth.signOut();await load();render()}
  if((d.del||d.msg)&&confirm('Supprimer définitivement ?')){ok(await db.from(d.del?'items':'messages').delete().eq('id',d.del||d.msg));await load();render()}
 }catch(x){fail(x)}});
-let choix=false;
-async function quitter(){admin=besoinCode=a2f=false;app.innerHTML='';await db.auth.signOut({scope:'local'});await load()}
-addEventListener('hashchange',async()=>{try{if(!location.hash.startsWith('#admin')&&(admin||besoinCode))await quitter()}catch(e){}render()});
+let choix=false,empreinte=false;
+async function quitter(){empreinte=false;admin=besoinCode=a2f=false;app.innerHTML='';await db.auth.signOut({scope:'local'});await load()}
+addEventListener('hashchange',render);
 app.addEventListener('click',e=>{if(e.target.type==='file')choix=true});
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden){choix=false;return}
  if(admin&&a2f&&!choix){try{await quitter()}catch(e){}render()}});
