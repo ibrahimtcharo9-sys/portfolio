@@ -1,6 +1,9 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-QYMA9fc+PDLSf7HH2u4ioKsGAuUWoXu2PZhlqkc4FU8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-saXfWzGGkX9BFiFZLxzMQ3hTZ5aCH/QImiT2mAn1hdg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:title" content="ROUMAD — Testeur de jeux vidéo">
+<meta property="og:description" content="Découvrez les jeux testés, les créations et proposez votre jeu à tester.">
+<meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio — Testeur de jeux vidéo et créateur numérique</title>
 <meta name="description" content="Jeux testés, comptes rendus, créations et compétences.">
@@ -49,6 +52,7 @@ nav a.on{box-shadow:inset 0 -3px #ffc300}
 .vignette b{color:#ffd60a}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 #aide{position:fixed;right:12px;bottom:12px;z-index:8;max-width:min(330px,92vw);max-height:75vh;overflow:auto;background:#10143af2;animation:teinte 5s linear infinite}#aide:not([open]){padding:10px 16px;border-radius:40px}
+main img{cursor:zoom-in}#zoom{border:0;background:none;padding:0;max-width:96vw}#zoom img{max-height:90vh;margin:auto}#zoom::backdrop{background:#000e}
 </style></head><body>
 <div id="xp"></div><details id="aide" class="card"><summary aria-label="Guide">🤖 Guide</summary><p>Où voulez-vous aller ?</p><p><a class="btn alt" href="#jeux">🎮 Jeux</a><a class="btn alt" href="#creations">🚀 Créations</a><a class="btn alt" href="#competences">⭐ Compétences</a><a class="btn alt" href="#contact">✉️ Proposer un jeu</a></p><form id="fg"><input name="q" maxlength="300" placeholder="Posez votre question" aria-label="Question au guide" required><button class="btn">Demander</button></form><p id="rep" class="pre" role="status"></p><p class="mut">Question traitée par Google Gemini : n’écrivez rien de personnel.</p></details><nav aria-label="Navigation"></nav><main id="app" aria-live="polite">Chargement…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js"></script>
@@ -139,13 +143,13 @@ async function activerNotifications(j){
  const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:cle});
  ok(await db.rpc('abonner',{j,s:sub.toJSON()}))}
 // assistant IA (la clé reste sur le serveur)
-const assistant=()=>`<details class="card"><summary>🤖 Assistant IA : remplir une fiche</summary><form id="fia"><label>Type<select name="sorte">${opts({jeu:'Jeu',creation:'Création',competence:'Compétence'},'jeu')}</select></label><label>Vos notes (ce que vous avez vraiment fait et vu)<textarea name="notes" rows="4" required></textarea></label><label>Photos (3 maximum)<input type="file" name="photos" accept="image/*" multiple></label><p class="mut">Vos notes et photos sont envoyées à Google Gemini : rien de confidentiel.</p><button class="btn">Rédiger la fiche</button><p role="status"></p></form></details>`;
+const assistant=()=>`<details class="card"><summary>🤖 Assistant IA : remplir une fiche</summary><form id="fia"><label>Type<select name="sorte">${opts({jeu:'Jeu',creation:'Création',competence:'Compétence'},'jeu')}</select></label><label>Vos notes (ce que vous avez vraiment fait et vu)<textarea name="notes" rows="4" required></textarea></label><label>Photos (15 maximum ; l’IA regarde les 3 premières)<input type="file" name="photos" accept="image/*" multiple></label><p class="mut">Vos notes et photos sont envoyées à Google Gemini : rien de confidentiel.</p><button class="btn">Rédiger la fiche</button><p role="status"></p></form></details>`;
 async function reduire(f){const b=await createImageBitmap(f),k=Math.min(1,1024/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c}
 async function envoyer(c){const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8)),path=crypto.randomUUID()+'.jpg';ok(await db.storage.from('medias').upload(path,blob,{contentType:'image/jpeg'}));return db.storage.from('medias').getPublicUrl(path).data.publicUrl}
-async function rediger(f,d){const C=await Promise.all([...f.elements.photos.files].slice(0,3).map(reduire)),images=C.map(c=>c.toDataURL('image/jpeg',.8).split(',')[1]);
+async function rediger(f,d){const C=await Promise.all([...f.elements.photos.files].slice(0,15).map(reduire)),images=C.slice(0,3).map(c=>{const m=document.createElement('canvas'),k=Math.min(1,640/Math.max(c.width,c.height));m.width=c.width*k;m.height=c.height*k;m.getContext('2d').drawImage(c,0,0,m.width,m.height);return m.toDataURL('image/jpeg',.7).split(',')[1]});
  const R=ok(await db.functions.invoke('assistant',{body:{type:d.sorte,notes:d.notes,images}}));if(R.erreur)throw Error(R.erreur);
  app.innerHTML=adminView(null,d.sorte);messages();const fi=$('#fi');for(const [k,v] of Object.entries(R.fiche)){const c=fi.elements[k];if(c&&v)c.value=Array.isArray(v)?v.join('\n'):String(v)}
- const urls=[];for(const c of C)if(fi.elements.image)urls.push(await envoyer(c));
+ const urls=fi.elements.image?await Promise.all(C.map(envoyer)):[];
  if(urls.length){fi.elements.image.value=urls[0];if(fi.elements.medias)fi.elements.medias.value=urls.slice(1).join('\n')}
  const l=d.notes.match(/https:\/\/\S+/);if(l&&fi.elements.lien)fi.elements.lien.value=l[0];
  fi.closest('details').open=true;fi.scrollIntoView();alert('Fiche proposée : relisez et corrigez avant d’enregistrer.')}
@@ -158,7 +162,7 @@ const securite=()=>`<div class="card"><h2>Sécurité</h2>${a2f?'<p>Double authen
 const F={titre:'Titre',description:'Description',plateforme:'Plateforme',createur:'Créateur du jeu (personne ou studio)',compte_rendu:'Compte rendu',fonctionnalites:'Fonctionnalités examinées',observations:'Observations',image:'Image de couverture (lien https)',medias:'Captures et vidéos (un lien par ligne)',lien:'Lien officiel'};
 const PF={nom:'Nom',titre:'Titre professionnel',bio:'Présentation',parcours:'Parcours',ambitions:'Ambitions',photo:'Photo (lien https)'};
 const LONG=['description','compte_rendu','fonctionnalites','observations','medias','bio','parcours','ambitions'];
-const field=(k,l,v)=>`<label>${l}${LONG.includes(k)?`<textarea name="${k}" rows="4">${esc(v)}</textarea>`:`<input name="${k}" value="${esc(v)}">`}</label>${['image','medias','photo'].includes(k)?`<label class="mut">Ou importer un fichier<input type="file" data-to="${k}" accept="image/jpeg,image/png,image/webp${k==='medias'?',video/mp4,video/webm':''}"></label>`:''}`;
+const field=(k,l,v)=>`<label>${l}${LONG.includes(k)?`<textarea name="${k}" rows="4">${esc(v)}</textarea>`:`<input name="${k}" value="${esc(v)}">`}</label>${['image','medias','photo'].includes(k)?`<label class="mut">Ou importer un fichier<input type="file" ${k==='medias'?'multiple':''} data-to="${k}" accept="image/jpeg,image/png,image/webp${k==='medias'?',video/mp4,video/webm':''}"></label>`:''}`;
 const opts=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
 const check=(n,l,v)=>`<p><label><input type="checkbox" name="${n}" ${v?'checked':''}>${l}</label></p>`;
 function adminView(id,type){const i=items.find(x=>x.id===id)||{type:type||'jeu',statut:'developpement'};
@@ -179,10 +183,10 @@ function render(){const [v,id]=location.hash.slice(1).split('/'),k=v==='nouveau'
  if(k==='admin'&&admin)messages().catch(fail);if(k==='suivi')majFil(id).catch(fail);}
 const fail=e=>alert('Erreur : '+e.message);
 app.addEventListener('input',e=>{if(e.target.id==='q'){const q=e.target.value.toLowerCase();$('#res').innerHTML=list(of('jeu').filter(i=>(i.titre+' '+i.plateforme).toLowerCase().includes(q)))}});
-app.addEventListener('change',async e=>{const t=e.target,f=t.files?.[0];if(!t.dataset.to||!f)return;try{
- const path=crypto.randomUUID()+'.'+f.name.split('.').pop().toLowerCase();ok(await db.storage.from('medias').upload(path,f));
- const u=db.storage.from('medias').getPublicUrl(path).data.publicUrl,c=t.form.elements[t.dataset.to];
- c.value=t.dataset.to==='medias'&&c.value?c.value+'\n'+u:u;alert('Fichier importé. Pensez à enregistrer.')}catch(x){fail(x)}});
+app.addEventListener('change',async e=>{const t=e.target,F=[...(t.files||[])].slice(0,15);if(!t.dataset.to||!F.length)return;try{
+ const c=t.form.elements[t.dataset.to];
+ const U=await Promise.all(F.map(async f=>{const path=crypto.randomUUID()+'.'+f.name.split('.').pop().toLowerCase();ok(await db.storage.from('medias').upload(path,f));return db.storage.from('medias').getPublicUrl(path).data.publicUrl}));
+ c.value=t.dataset.to==='medias'?[c.value,...U].filter(Boolean).join('\n'):U[0];alert('✅ '+U.length+' fichier(s) importé(s). Pensez à enregistrer.')}catch(x){fail(x)}});
 app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,s=f.querySelector('[role=status]'),b=f.querySelector('button:not([type])'),d=Object.fromEntries([...new FormData(f)].filter(([,v])=>typeof v==='string'));
  b.disabled=true;s.textContent='Envoi…';try{
  if(f.id==='fc'){if(!d.site){delete d.site;d.jeton=crypto.randomUUID();ok(await db.from('messages').insert(d));garder(d.jeton);location.hash='suivi/'+d.jeton}}
@@ -220,6 +224,7 @@ app.addEventListener('click',async e=>{const d=e.target.dataset;try{
 let choix=false,empreinte=false;
 async function quitter(){empreinte=false;admin=besoinCode=a2f=false;app.innerHTML='';await db.auth.signOut({scope:'local'});await load()}
 addEventListener('hashchange',render);
+app.addEventListener('click',e=>{const t=e.target;if(t.tagName!=='IMG'||t.closest('a')||admin)return;const d=document.createElement('dialog'),g=document.createElement('img');d.id='zoom';g.src=t.src;g.alt=t.alt;d.append(g);d.onclick=()=>d.remove();d.onclose=()=>d.remove();document.body.append(d);d.showModal()});
 app.addEventListener('click',e=>{if(e.target.type==='file')choix=true});
 let parti=0;
 document.addEventListener('visibilitychange',async()=>{if(document.hidden){parti=Date.now();return}
