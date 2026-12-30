@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-BmJu0jQLsEeiCLn549JbAK1bTfw+2l3PkBd3CmAwPvQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-3+rWnXFBUCUIbnSuOWdIlswLQ5OwrD6XT+PUlsHGRKA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio — Testeur de jeux vidéo et créateur numérique</title>
@@ -12,7 +12,7 @@ h1,h2,h3{font-family:"Chakra Petch",sans-serif;line-height:1.15;margin:.3em 0}h1
 nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:12px;background:#0b0d12e6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav a{color:var(--mut);text-decoration:none;padding:8px 12px;border-radius:8px;white-space:nowrap}nav a.on{color:#fff;background:var(--card);box-shadow:inset 0 -2px var(--blue)}
 main{max-width:1100px;margin:auto;padding:24px 18px 70px;animation:in .45s ease}@keyframes in{from{opacity:0;transform:translateY(12px)}}
-.hero{padding:9vh 0}.hero h1{background:linear-gradient(90deg,#fff,var(--blue),var(--vio));-webkit-background-clip:text;color:transparent}
+.hero{padding:9vh 0}.hero h1{perspective:600px}
 .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;transition:.25s;overflow-wrap:anywhere}.card:hover{transform:translateY(-4px);border-color:var(--blue);box-shadow:0 8px 30px #3b82ff30}
 img,video{max-width:100%;border-radius:10px;display:block}.cover{width:100%;aspect-ratio:16/9;object-fit:cover}
@@ -20,9 +20,26 @@ img,video{max-width:100%;border-radius:10px;display:block}.cover{width:100%;aspe
 .btn:disabled{background:#3a3f4c;color:#9298a6;cursor:not-allowed}.btn.alt{background:var(--line)}
 input,textarea,select{width:100%;padding:11px;margin:4px 0 12px;background:#0f131b;color:var(--txt);border:1px solid var(--line);border-radius:9px;font:inherit}input[type=checkbox]{width:auto;margin-right:8px}
 .mut{color:var(--mut)}.pre{white-space:pre-line}.hp{position:absolute;left:-9999px}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#xp{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;transform:scaleX(0);z-index:9;background:linear-gradient(90deg,#22d3ee,var(--vio),#f472b6)}
+main{overflow-x:clip}main::before,main::after{content:"";position:fixed;z-index:-1;width:60vw;height:60vw;border-radius:50%;filter:blur(70px);opacity:.22;animation:orbe 11s ease-in-out infinite alternate}
+main::before{background:var(--blue);top:10vh;left:-25vw}main::after{background:#d946ef;bottom:-10vh;right:-25vw;animation-delay:-5s}
+@keyframes orbe{to{transform:translate(18vw,14vh) scale(1.3)}}
+.mot{display:inline-block;animation:saut .7s cubic-bezier(.2,1.6,.4,1) both;background:linear-gradient(110deg,#fff,#22d3ee,var(--vio),#f472b6,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .mot{animation:saut .7s cubic-bezier(.2,1.6,.4,1) both,brille 6s linear 1s infinite}
+@keyframes saut{from{opacity:0;transform:translateY(60px) rotate(8deg) scale(.7)}}@keyframes brille{to{background-position:-300% 0}}
+.defile{overflow:hidden;margin:24px -18px;padding:12px 0;background:linear-gradient(90deg,var(--blue),var(--vio));transform:rotate(-2deg);white-space:nowrap;font:700 20px "Chakra Petch",sans-serif}
+.defile span{display:inline-block;animation:defile 14s linear infinite}@keyframes defile{to{transform:translateX(-100%)}}
+.stats{display:flex;gap:12px;margin:30px 0}.stats a{flex:1;text-align:center;text-decoration:none;color:var(--txt);min-width:0;padding:14px 4px}.stats b{display:block;font:700 2.4rem "Chakra Petch";color:#22d3ee}
+.cache{opacity:0;transform:translateY(50px) scale(.94)}.vu{transition:opacity .7s,transform .7s cubic-bezier(.2,1.3,.4,1)}
+.hero .btn:first-of-type{animation:pulse 2s infinite}@keyframes pulse{0%{box-shadow:0 0 0 0 #8b5cf6aa}80%,100%{box-shadow:0 0 0 16px #8b5cf600}}
+.fin{text-align:center;padding:50px 10px}
+.rail{display:flex;overflow:hidden;margin:26px -18px}.piste{display:flex;gap:14px;padding-right:14px;animation:glisse var(--d) linear infinite}.piste:only-child{animation:none;padding-left:18px}
+.rail:active .piste,.rail:focus-within .piste{animation-play-state:paused}@keyframes glisse{to{transform:translateX(-100%)}}
+.vignette{display:block;width:220px;flex:none;color:var(--txt);text-decoration:none;text-align:center;border:2px solid;border-radius:16px;padding:8px;background:var(--card);animation:teinte 4s linear infinite}.vide{display:grid;place-items:center;aspect-ratio:16/9;font-size:3rem}
+article.card{animation:teinte 6s linear infinite}@keyframes teinte{0%,100%{border-color:#22d3ee}33%{border-color:#8b5cf6}66%{border-color:#f472b6}}
+@media(prefers-reduced-motion:reduce){.cache{opacity:1;transform:none}main::before,main::after{display:none}*{animation:none!important;transition:none!important}}
 </style></head><body>
-<nav aria-label="Navigation"></nav><main id="app" aria-live="polite">Chargement…</main>
+<div id="xp"></div><nav aria-label="Navigation"></nav><main id="app" aria-live="polite">Chargement…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
@@ -53,18 +70,33 @@ const local=d=>d?new Date(Date.parse(d)-new Date(d).getTimezoneOffset()*6e4).toI
 const img=(u,a,c='cover')=>url(u)?`<img class="${c}" src="${url(u)}" alt="${esc(a)}" loading="lazy">`:'';
 const btn=i=>i.type!=='jeu'?(url(i.lien)?`<a class="btn" href="${url(i.lien)}" target="_blank" rel="noopener">Voir le projet</a>`:'')
  :i.statut==='disponible'&&url(i.lien)?`<a class="btn" href="${url(i.lien)}" target="_blank" rel="noopener">TESTER LE JEU</a>`:'<button class="btn" disabled>TESTER LE JEU</button>';
-const card=x=>{const i=eff(x);return `<article class="card">${img(i.image,i.titre)}<h3>${esc(i.titre)}</h3><p class="mut">${esc([i.plateforme,i.type==='jeu'?ST[i.statut]:''].filter(Boolean).join(' · '))}</p><p>${esc(i.description)}</p><a class="btn alt" href="#fiche/${i.id}">Détails</a>${btn(i)}${quand(i)}</article>`};
+const par=i=>i.type==='jeu'&&i.createur?`<p class="mut">👤 Créé par ${esc(i.createur)}</p>`:'';
+const card=x=>{const i=eff(x);return `<article class="card">${img(i.image,i.titre)}<h3>${esc(i.titre)}</h3>${par(i)}<p class="mut">${esc([i.plateforme,i.type==='jeu'?ST[i.statut]:''].filter(Boolean).join(' · '))}</p><p>${esc(i.description)}</p><a class="btn alt" href="#fiche/${i.id}">Détails</a>${btn(i)}${quand(i)}</article>`};
 const list=(a)=>a.length?`<div class="grid">${a.map(card).join('')}</div>`:'<p class="mut">Contenu à venir.</p>';
 const media=u=>!url(u)?'':/\.(mp4|webm)$/i.test(u)?`<video controls preload="metadata" src="${url(u)}"></video>`:/\.(jpe?g|png|webp)$/i.test(u)?img(u,'Capture',''):`<a class="btn alt" href="${url(u)}" target="_blank" rel="noopener">Voir la vidéo</a>`;
 const bloc=(t,v)=>v?`<section class="card"><h2>${t}</h2><p class="pre">${esc(v)}</p></section><br>`:'';
 const of=t=>items.filter(i=>i.type===t&&i.publie);
+const mots=t=>String(t).split(' ').map((m,n)=>`<span class="mot" style="animation-delay:${n*.14}s">${esc(m)}</span>`).join(' ');
+const compte=(t,l,h)=>`<a class="card" href="#${h}"><b data-n="${of(t).length}">${of(t).length}</b>${l}</a>`;
+const defileJeux=()=>{const j=of('jeu');if(!j.length)return'';
+ const t=k=>`<div class="piste" ${k?'aria-hidden="true"':''}>${j.map(i=>`<a class="vignette" href="#fiche/${i.id}" ${k?'tabindex="-1"':''}>${img(i.image,i.titre)||'<span class="vide">🎮</span>'}<b>${esc(i.titre)}</b></a>`).join('')}</div>`;
+ return `<div class="rail" style="--d:${Math.max(12,j.length*6)}s">${t(0)}${j.length>1?t(1):''}</div>`};
+const suite=()=>`<div class="defile" aria-hidden="true">${`<span>${'JOUER ✦ TESTER ✦ ANALYSER ✦ CRÉER ✦ '.repeat(3)}</span>`.repeat(2)}</div>${defileJeux()}<div class="stats">${compte('jeu','Jeux testés','jeux')}${compte('creation','Créations','creations')}${compte('competence','Compétences','competences')}</div>`;
+const extrait=(t,titre,h)=>of(t).length?`<h2>${titre}</h2>${list(of(t).slice(0,3))}<p><a class="btn alt" href="#${h}">Tout voir →</a></p>`:'';
+const fin=()=>`${extrait('jeu','Derniers jeux testés','jeux')}${extrait('creation','Mes créations','creations')}${extrait('competence','Ce que je sais faire','competences')}<section class="fin"><h2>Un jeu à faire tester ?</h2><p class="mut">Envoyez-moi le lien, je vous réponds sur le site.</p><a class="btn" href="#contact">Lancer la conversation 🎮</a></section>`;
+let obs;
+function animer(){if(admin||!window.IntersectionObserver||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ obs?.disconnect();obs=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;obs.unobserve(t);t.classList.add('vu');t.classList.remove('cache');setTimeout(()=>t.classList.remove('vu'),800);
+  t.querySelectorAll('[data-n]').forEach(b=>{const n=+b.dataset.n;let i=0;const c=setInterval(()=>{b.textContent=Math.min(++i,n);if(i>=n)clearInterval(c)},Math.max(40,900/(n||1)))})}),{threshold:.12});
+ app.querySelectorAll('.card:not(form):not(.stats a),.stats,.fin,h2').forEach(el=>{el.classList.add('cache');obs.observe(el)})}
+addEventListener('scroll',()=>{const x=$('#xp');if(x)x.style.transform=`scaleX(${scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)})`},{passive:true});
 const views={
- accueil:()=>`<section class="hero"><p class="mut">${esc(p.titre||'Testeur de jeux vidéo · Créateur numérique')}</p><h1>${esc(p.nom||'Jouer. Analyser. Créer.')}</h1><a class="btn" href="#jeux">Voir les jeux testés</a><a class="btn alt" href="#contact">Me contacter</a></section><h2>Projets à la une</h2>${list(items.filter(i=>i.publie&&i.vedette))}`,
+ accueil:()=>`<section class="hero"><p class="mut">${esc(p.titre||'Testeur de jeux vidéo · Créateur numérique')}</p><h1>${mots(p.nom||'Jouer. Analyser. Créer.')}</h1><a class="btn" href="#jeux">Voir les jeux testés</a><a class="btn alt" href="#contact">Me contacter</a></section>${suite()}<h2>Projets à la une</h2>${list(items.filter(i=>i.publie&&i.vedette))}${fin()}`,
  jeux:()=>`<h1>Jeux testés</h1><input id="q" placeholder="Rechercher un jeu ou une plateforme" aria-label="Rechercher"><div id="res">${list(of('jeu'))}</div>`,
  creations:()=>`<h1>Créations</h1>${of('creation').map(i=>`<section class="card">${img(i.image,i.titre)}<h2>${esc(i.titre)}</h2><p class="pre">${esc(i.description)}</p>${btn(i)}</section><br>`).join('')||'<p class="mut">Contenu à venir.</p>'}`,
  competences:()=>`<h1>Compétences</h1><div class="grid">${of('competence').map(i=>`<article class="card"><h3>${esc(i.titre)}</h3><p class="pre">${esc(i.description)}</p></article>`).join('')||'Contenu à venir.'}</div>`,
  profil:()=>`<h1>${esc(p.nom||'Mon profil')}</h1>${img(p.photo,p.nom,'')}${bloc('Présentation',p.bio)}${bloc('Parcours et expériences',p.parcours)}${bloc('Ambitions',p.ambitions)}`,
- fiche:id=>{const x=items.find(x=>x.id===id),i=x&&eff(x);return i?`<h1>${esc(i.titre)}</h1>${img(i.image,i.titre)}<p class="mut">${esc(i.plateforme)} ${i.type==='jeu'?'· '+ST[i.statut]:''}</p>${btn(i)}${quand(i)}${bloc('Description',i.description)}${bloc('Compte rendu de test',i.compte_rendu)}${bloc('Fonctionnalités examinées',i.fonctionnalites)}${bloc('Observations',i.observations)}<div class="grid">${(i.medias||'').split('\n').map(u=>media(u.trim())).join('')}</div>`:'<h1>Introuvable</h1>'},
+ fiche:id=>{const x=items.find(x=>x.id===id),i=x&&eff(x);return i?`<h1>${esc(i.titre)}</h1>${img(i.image,i.titre)}<p class="mut">${esc(i.plateforme)} ${i.type==='jeu'?'· '+ST[i.statut]:''}</p>${par(i)}${btn(i)}${quand(i)}${bloc('Description',i.description)}${bloc('Compte rendu de test',i.compte_rendu)}${bloc('Fonctionnalités examinées',i.fonctionnalites)}${bloc('Observations',i.observations)}<div class="grid">${(i.medias||'').split('\n').map(u=>media(u.trim())).join('')}</div>`:'<h1>Introuvable</h1>'},
  contact:()=>`<h1>Contact</h1><form id="fc" class="card"><label>Nom<input name="nom" required maxlength="100"></label><label>E-mail<input name="email" type="email" required></label><label>Message<textarea name="message" rows="6" required minlength="10" maxlength="4000"></textarea></label><label>Lien de votre jeu à tester (facultatif, https)<input name="lien_jeu" type="url" pattern="https://.*" maxlength="490"></label><input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="mut">Vos coordonnées servent uniquement à vous répondre.</p><button class="btn">Envoyer</button><p role="status"></p></form>${fils().map((j,n)=>`<a class="btn alt" href="#suivi/${esc(j)}">Ma conversation ${n+1}</a>`).join('')}`,
  suivi:j=>`<h1>Conversation</h1><p class="mut">Gardez ce lien privé pour lire les réponses : <br>${esc(lienFil(j||''))}</p><p><button class="btn" data-notif="${esc(j)}">🔔 Me prévenir quand on me répond</button></p><div id="fil">Chargement…</div><form id="fr" class="card" data-jeton="${esc(j)}">${champRep}</form>`,
  admin:()=>besoinCode?`<h1>Vérification</h1><form id="fm" class="card">${champCode}<button class="btn">Valider</button><p role="status"></p></form><button class="btn alt" data-act="out">Annuler</button>`:admin?adminView():!empreinte?`<h1>Administration</h1><div class="card"><p>Étape 1 sur 3</p><button class="btn" data-act="empreinte">👆 Empreinte / Face ID</button></div>`:`<h1>Administration</h1><form id="fl" class="card"><p>Étape 2 sur 3</p><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Connexion</button><p role="status"></p></form>`
@@ -95,7 +127,7 @@ async function activerNotifications(j){
 // administration
 const champCode='<label>Code à 6 chiffres de l’application<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label>';
 const securite=()=>`<div class="card"><h2>Sécurité</h2><button class="btn" data-act="cle">👆 Ajouter mon empreinte / Face ID</button>${a2f?'<p>Double authentification active.</p>':'<button class="btn" data-act="mfa">Activer la double authentification</button><div id="mfa"></div>'}<form id="fw"><label>Nouveau mot de passe<input type="password" name="password" minlength="14" autocomplete="new-password" required></label>${a2f?champCode:''}<button class="btn">Changer le mot de passe</button><p role="status"></p></form></div>`;
-const F={titre:'Titre',description:'Description',plateforme:'Plateforme',compte_rendu:'Compte rendu',fonctionnalites:'Fonctionnalités examinées',observations:'Observations',image:'Image de couverture (lien https)',medias:'Captures et vidéos (un lien par ligne)',lien:'Lien officiel'};
+const F={titre:'Titre',description:'Description',plateforme:'Plateforme',createur:'Créateur du jeu (personne ou studio)',compte_rendu:'Compte rendu',fonctionnalites:'Fonctionnalités examinées',observations:'Observations',image:'Image de couverture (lien https)',medias:'Captures et vidéos (un lien par ligne)',lien:'Lien officiel'};
 const PF={nom:'Nom',titre:'Titre professionnel',bio:'Présentation',parcours:'Parcours',ambitions:'Ambitions',photo:'Photo (lien https)'};
 const LONG=['description','compte_rendu','fonctionnalites','observations','medias','bio','parcours','ambitions'];
 const field=(k,l,v)=>`<label>${l}${LONG.includes(k)?`<textarea name="${k}" rows="4">${esc(v)}</textarea>`:`<input name="${k}" value="${esc(v)}">`}</label>${['image','medias','photo'].includes(k)?`<label class="mut">Ou importer un fichier<input type="file" data-to="${k}" accept="image/jpeg,image/png,image/webp${k==='medias'?',video/mp4,video/webm':''}"></label>`:''}`;
@@ -113,7 +145,7 @@ async function messages(){const m=ok(await db.from('messages').select('*')),R=ok
  $('#msgs').innerHTML=Object.values(G).map(g=>g.sort((a,b)=>b.date-a.date)).sort((a,b)=>b[0].date-a[0].date).map(g=>`<details class="card"><summary>👤 ${esc(g[0].nom)} (${g.length})${g.some(x=>x.attend)?' 🔴 à répondre':''}<br><span class="mut">${esc(g[0].email)}</span></summary>${g.map(fil).join('')}</details><br>`).join('')||'Aucun message.';await majReponses()}
 function render(){const [v,id]=location.hash.slice(1).split('/'),k=admin?'admin':views[v]?v:'accueil';
  $('nav').innerHTML=admin?'<a class="on" href="#admin">Administration</a>':Object.entries(PAGES).map(([h,l])=>`<a href="#${h}" class="${h===k?'on':''}">${l}</a>`).join('');
- app.innerHTML=views[k](id);document.title=(PAGES[k]||'Portfolio')+' — '+(p.nom||'Portfolio gaming');scrollTo(0,0);
+ app.innerHTML=views[k](id);animer();document.title=(PAGES[k]||'Portfolio')+' — '+(p.nom||'Portfolio gaming');scrollTo(0,0);
  if(k==='admin'&&admin)messages().catch(fail);if(k==='suivi')majFil(id).catch(fail);}
 const fail=e=>alert('Erreur : '+e.message);
 app.addEventListener('input',e=>{if(e.target.id==='q'){const q=e.target.value.toLowerCase();$('#res').innerHTML=list(of('jeu').filter(i=>(i.titre+' '+i.plateforme).toLowerCase().includes(q)))}});
