@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-x+v3D1E1Kd5dSV8uDK0IeS16rU9RgNFjCIU07DKm1Cc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-BmJu0jQLsEeiCLn549JbAK1bTfw+2l3PkBd3CmAwPvQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio — Testeur de jeux vidéo et créateur numérique</title>
@@ -156,8 +156,10 @@ let choix=false,empreinte=false;
 async function quitter(){empreinte=false;admin=besoinCode=a2f=false;app.innerHTML='';await db.auth.signOut({scope:'local'});await load()}
 addEventListener('hashchange',render);
 app.addEventListener('click',e=>{if(e.target.type==='file')choix=true});
-document.addEventListener('visibilitychange',async()=>{if(!document.hidden){choix=false;return}
- if(admin&&a2f&&!choix){try{await quitter()}catch(e){}render()}});
+let parti=0;
+document.addEventListener('visibilitychange',async()=>{if(document.hidden){parti=Date.now();return}
+ const long=parti&&Date.now()-parti>60000;parti=0;setTimeout(()=>choix=false,1000);
+ if(long&&(admin||besoinCode)){try{await quitter()}catch(e){}render()}});
 (async()=>{if(top!==self){app.textContent='Affichage dans un cadre refusé.';return}try{if(!CONFIG.url||!CONFIG.key){app.innerHTML='<h1>Configuration requise</h1><p>Renseignez config.js (voir LISEZMOI).</p>';return}
  try{localStorage.removeItem('sb-'+new URL(CONFIG.url).hostname.split('.')[0]+'-auth-token')}catch(e){}
  db=supabase.createClient(CONFIG.url,CONFIG.key,{auth:{persistSession:false,experimental:{passkey:true}}});await load();render()}catch(e){app.textContent='Site momentanément indisponible : '+e.message}})();
