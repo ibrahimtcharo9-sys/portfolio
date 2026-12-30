@@ -1,12 +1,12 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-3+rWnXFBUCUIbnSuOWdIlswLQ5OwrD6XT+PUlsHGRKA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-+mbAUwOUAyXARqauHW3oauzGDocRAJR+IjmYJyiPKLA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio — Testeur de jeux vidéo et créateur numérique</title>
 <meta name="description" content="Jeux testés, comptes rendus, créations et compétences.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0d12;--card:#141821;--line:#262d3d;--txt:#eef1f8;--mut:#9aa4ba;--blue:#3b82ff;--vio:#8b5cf6}
+:root{--bg:#070a24;--card:#10143acc;--line:#2c3170;--txt:#eef1f8;--mut:#9aa4ba;--blue:#ffc300;--vio:#e5383b}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#8b5cf630,transparent),var(--bg);color:var(--txt);font:16px/1.6 Inter,system-ui,sans-serif;min-height:100vh}
 h1,h2,h3{font-family:"Chakra Petch",sans-serif;line-height:1.15;margin:.3em 0}h1{font-size:clamp(2.2rem,8vw,4.5rem)}
 nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:12px;background:#0b0d12e6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -20,24 +20,34 @@ img,video{max-width:100%;border-radius:10px;display:block}.cover{width:100%;aspe
 .btn:disabled{background:#3a3f4c;color:#9298a6;cursor:not-allowed}.btn.alt{background:var(--line)}
 input,textarea,select{width:100%;padding:11px;margin:4px 0 12px;background:#0f131b;color:var(--txt);border:1px solid var(--line);border-radius:9px;font:inherit}input[type=checkbox]{width:auto;margin-right:8px}
 .mut{color:var(--mut)}.pre{white-space:pre-line}.hp{position:absolute;left:-9999px}
-#xp{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;transform:scaleX(0);z-index:9;background:linear-gradient(90deg,#22d3ee,var(--vio),#f472b6)}
+#xp{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;transform:scaleX(0);z-index:9;background:linear-gradient(90deg,#ffc300,var(--vio),#7b2ff7)}
 main{overflow-x:clip}main::before,main::after{content:"";position:fixed;z-index:-1;width:60vw;height:60vw;border-radius:50%;filter:blur(70px);opacity:.22;animation:orbe 11s ease-in-out infinite alternate}
 main::before{background:var(--blue);top:10vh;left:-25vw}main::after{background:#d946ef;bottom:-10vh;right:-25vw;animation-delay:-5s}
 @keyframes orbe{to{transform:translate(18vw,14vh) scale(1.3)}}
-.mot{display:inline-block;animation:saut .7s cubic-bezier(.2,1.6,.4,1) both;background:linear-gradient(110deg,#fff,#22d3ee,var(--vio),#f472b6,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.mot{display:inline-block;animation:saut .7s cubic-bezier(.2,1.6,.4,1) both;background:linear-gradient(110deg,#fff,#ffc300,var(--vio),#7b2ff7,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .mot{animation:saut .7s cubic-bezier(.2,1.6,.4,1) both,brille 6s linear 1s infinite}
 @keyframes saut{from{opacity:0;transform:translateY(60px) rotate(8deg) scale(.7)}}@keyframes brille{to{background-position:-300% 0}}
 .defile{overflow:hidden;margin:24px -18px;padding:12px 0;background:linear-gradient(90deg,var(--blue),var(--vio));transform:rotate(-2deg);white-space:nowrap;font:700 20px "Chakra Petch",sans-serif}
 .defile span{display:inline-block;animation:defile 14s linear infinite}@keyframes defile{to{transform:translateX(-100%)}}
-.stats{display:flex;gap:12px;margin:30px 0}.stats a{flex:1;text-align:center;text-decoration:none;color:var(--txt);min-width:0;padding:14px 4px}.stats b{display:block;font:700 2.4rem "Chakra Petch";color:#22d3ee}
+.stats{display:flex;gap:12px;margin:30px 0}.stats a{font-size:.8rem;flex:1;text-align:center;text-decoration:none;color:var(--txt);min-width:0;padding:14px 4px}.stats b{display:block;font:700 2.4rem "Chakra Petch";color:#ffd60a}
 .cache{opacity:0;transform:translateY(50px) scale(.94)}.vu{transition:opacity .7s,transform .7s cubic-bezier(.2,1.3,.4,1)}
 .hero .btn:first-of-type{animation:pulse 2s infinite}@keyframes pulse{0%{box-shadow:0 0 0 0 #8b5cf6aa}80%,100%{box-shadow:0 0 0 16px #8b5cf600}}
 .fin{text-align:center;padding:50px 10px}
 .rail{display:flex;overflow:hidden;margin:26px -18px}.piste{display:flex;gap:14px;padding-right:14px;animation:glisse var(--d) linear infinite}.piste:only-child{animation:none;padding-left:18px}
 .rail:active .piste,.rail:focus-within .piste{animation-play-state:paused}@keyframes glisse{to{transform:translateX(-100%)}}
 .vignette{display:block;width:220px;flex:none;color:var(--txt);text-decoration:none;text-align:center;border:2px solid;border-radius:16px;padding:8px;background:var(--card);animation:teinte 4s linear infinite}.vide{display:grid;place-items:center;aspect-ratio:16/9;font-size:3rem}
-article.card{animation:teinte 6s linear infinite}@keyframes teinte{0%,100%{border-color:#22d3ee}33%{border-color:#8b5cf6}66%{border-color:#f472b6}}
+article.card{animation:teinte 6s linear infinite}@keyframes teinte{0%,100%{border-color:#ffd60a}33%{border-color:#8b5cf6}66%{border-color:#7b2ff7}}
 @media(prefers-reduced-motion:reduce){.cache{opacity:1;transform:none}main::before,main::after{display:none}*{animation:none!important;transition:none!important}}
+body{background:linear-gradient(130deg,#070a24,#0a1a5c,#3b0a63,#5c0b22,#070a24);background-size:400% 400%;animation:ciel 18s ease infinite}@keyframes ciel{50%{background-position:100% 100%}}
+main::before{background:#ffc300}main::after{background:#7b2ff7}
+.btn{background:linear-gradient(110deg,#ffd60a,#ff9500,#e5383b,#7b2ff7,#ffd60a);background-size:300% 100%;animation:brille 5s linear infinite;text-shadow:0 1px 3px #000a}.btn:disabled{animation:none}.btn.alt{background:#232861;animation:none}
+.mot,h1,h2{background:linear-gradient(110deg,#fff3b0,#ffc300,#ff4d4d,#b15cff,#4d7cff,#fff3b0);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+h1,h2{animation:brille 6s linear infinite}h1:has(.mot){background:none}
+nav a.on{box-shadow:inset 0 -3px #ffc300}
+.defile{background:linear-gradient(90deg,#ffc300,#e5383b,#7b2ff7);margin-bottom:0}.defile.inverse{transform:rotate(2deg);background:#0a1a5c;color:#ffd60a;margin-top:-6px}.defile.inverse span{animation-direction:reverse}
+@keyframes teinte{0%,100%{border-color:#ffc300;box-shadow:0 0 18px #ffc30055}33%{border-color:#e5383b;box-shadow:0 0 18px #e5383b55}66%{border-color:#7b2ff7;box-shadow:0 0 18px #7b2ff755}}
+.vignette b{color:#ffd60a}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <div id="xp"></div><nav aria-label="Navigation"></nav><main id="app" aria-live="polite">Chargement…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js"></script>
@@ -78,10 +88,10 @@ const bloc=(t,v)=>v?`<section class="card"><h2>${t}</h2><p class="pre">${esc(v)}
 const of=t=>items.filter(i=>i.type===t&&i.publie);
 const mots=t=>String(t).split(' ').map((m,n)=>`<span class="mot" style="animation-delay:${n*.14}s">${esc(m)}</span>`).join(' ');
 const compte=(t,l,h)=>`<a class="card" href="#${h}"><b data-n="${of(t).length}">${of(t).length}</b>${l}</a>`;
-const defileJeux=()=>{const j=of('jeu');if(!j.length)return'';
- const t=k=>`<div class="piste" ${k?'aria-hidden="true"':''}>${j.map(i=>`<a class="vignette" href="#fiche/${i.id}" ${k?'tabindex="-1"':''}>${img(i.image,i.titre)||'<span class="vide">🎮</span>'}<b>${esc(i.titre)}</b></a>`).join('')}</div>`;
- return `<div class="rail" style="--d:${Math.max(12,j.length*6)}s">${t(0)}${j.length>1?t(1):''}</div>`};
-const suite=()=>`<div class="defile" aria-hidden="true">${`<span>${'JOUER ✦ TESTER ✦ ANALYSER ✦ CRÉER ✦ '.repeat(3)}</span>`.repeat(2)}</div>${defileJeux()}<div class="stats">${compte('jeu','Jeux testés','jeux')}${compte('creation','Créations','creations')}${compte('competence','Compétences','competences')}</div>`;
+const defileType=(type,titre)=>{let j=of(type);if(!j.length)return'';while(j.length<3)j=j.concat(j);
+ const t=k=>`<div class="piste" ${k?'aria-hidden="true"':''}>${j.map(i=>`<a class="vignette" href="#fiche/${i.id}" ${k?'tabindex="-1"':''}>${img(i.image,i.titre)||`<span class="vide">${type==='jeu'?'🎮':'🚀'}</span>`}<b>${esc(i.titre)}</b></a>`).join('')}</div>`;
+ return `<h2>${titre}</h2><div class="rail" style="--d:${j.length*5}s">${t(0)}${t(1)}</div>`};
+const suite=()=>`<div class="defile" aria-hidden="true">${`<span>${'JOUER ✦ TESTER ✦ ANALYSER ✦ CRÉER ✦ '.repeat(3)}</span>`.repeat(2)}</div><div class="defile inverse" aria-hidden="true">${`<span>${'MOTION ✦ GAMEPLAY ✦ BUGS ✦ IDÉES ✦ '.repeat(3)}</span>`.repeat(2)}</div>${defileType('jeu','Les jeux en mouvement')}${defileType('creation','Mes créations en mouvement')}<div class="stats">${compte('jeu','Jeux testés','jeux')}${compte('creation','Créations','creations')}${compte('competence','Compétences','competences')}</div>`;
 const extrait=(t,titre,h)=>of(t).length?`<h2>${titre}</h2>${list(of(t).slice(0,3))}<p><a class="btn alt" href="#${h}">Tout voir →</a></p>`:'';
 const fin=()=>`${extrait('jeu','Derniers jeux testés','jeux')}${extrait('creation','Mes créations','creations')}${extrait('competence','Ce que je sais faire','competences')}<section class="fin"><h2>Un jeu à faire tester ?</h2><p class="mut">Envoyez-moi le lien, je vous réponds sur le site.</p><a class="btn" href="#contact">Lancer la conversation 🎮</a></section>`;
 let obs;
