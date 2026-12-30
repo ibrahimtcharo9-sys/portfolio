@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-+mbAUwOUAyXARqauHW3oauzGDocRAJR+IjmYJyiPKLA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-QYMA9fc+PDLSf7HH2u4ioKsGAuUWoXu2PZhlqkc4FU8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio — Testeur de jeux vidéo et créateur numérique</title>
@@ -48,8 +48,9 @@ nav a.on{box-shadow:inset 0 -3px #ffc300}
 @keyframes teinte{0%,100%{border-color:#ffc300;box-shadow:0 0 18px #ffc30055}33%{border-color:#e5383b;box-shadow:0 0 18px #e5383b55}66%{border-color:#7b2ff7;box-shadow:0 0 18px #7b2ff755}}
 .vignette b{color:#ffd60a}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#aide{position:fixed;right:12px;bottom:12px;z-index:8;max-width:min(330px,92vw);max-height:75vh;overflow:auto;background:#10143af2;animation:teinte 5s linear infinite}#aide:not([open]){padding:10px 16px;border-radius:40px}
 </style></head><body>
-<div id="xp"></div><nav aria-label="Navigation"></nav><main id="app" aria-live="polite">Chargement…</main>
+<div id="xp"></div><details id="aide" class="card"><summary aria-label="Guide">🤖 Guide</summary><p>Où voulez-vous aller ?</p><p><a class="btn alt" href="#jeux">🎮 Jeux</a><a class="btn alt" href="#creations">🚀 Créations</a><a class="btn alt" href="#competences">⭐ Compétences</a><a class="btn alt" href="#contact">✉️ Proposer un jeu</a></p><form id="fg"><input name="q" maxlength="300" placeholder="Posez votre question" aria-label="Question au guide" required><button class="btn">Demander</button></form><p id="rep" class="pre" role="status"></p><p class="mut">Question traitée par Google Gemini : n’écrivez rien de personnel.</p></details><nav aria-label="Navigation"></nav><main id="app" aria-live="polite">Chargement…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
@@ -75,13 +76,15 @@ let t;
 function minuteur(){clearTimeout(t);const n=items.filter(i=>i.sortie&&!i.ouvert).map(i=>Date.parse(i.sortie)-Date.now()).filter(d=>d>-600000);
  if(n.length)t=setTimeout(async()=>{try{await load();if(!/^#(admin|contact|suivi)/.test(location.hash))render()}catch(e){minuteur()}},Math.min(Math.max(Math.min(...n)+1500,15000),2e9))}
 const eff=i=>i.ouvert?{...i,statut:'disponible',lien:i.prog}:i;
-const quand=i=>i.type==='jeu'&&i.sortie&&!i.ouvert?`<p>Sortie le ${esc(new Date(i.sortie).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}))}</p>`:'';
+const quand=i=>i.type==='jeu'&&i.sortie&&!i.ouvert?`<p class="mot" data-compte="${esc(i.sortie)}">${reste(i.sortie)}</p><p>Sortie le ${esc(new Date(i.sortie).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}))}</p>`:'';
 const local=d=>d?new Date(Date.parse(d)-new Date(d).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
 const img=(u,a,c='cover')=>url(u)?`<img class="${c}" src="${url(u)}" alt="${esc(a)}" loading="lazy">`:'';
 const btn=i=>i.type!=='jeu'?(url(i.lien)?`<a class="btn" href="${url(i.lien)}" target="_blank" rel="noopener">Voir le projet</a>`:'')
  :i.statut==='disponible'&&url(i.lien)?`<a class="btn" href="${url(i.lien)}" target="_blank" rel="noopener">TESTER LE JEU</a>`:'<button class="btn" disabled>TESTER LE JEU</button>';
 const par=i=>i.type==='jeu'&&i.createur?`<p class="mut">👤 Créé par ${esc(i.createur)}</p>`:'';
-const card=x=>{const i=eff(x);return `<article class="card">${img(i.image,i.titre)}<h3>${esc(i.titre)}</h3>${par(i)}<p class="mut">${esc([i.plateforme,i.type==='jeu'?ST[i.statut]:''].filter(Boolean).join(' · '))}</p><p>${esc(i.description)}</p><a class="btn alt" href="#fiche/${i.id}">Détails</a>${btn(i)}${quand(i)}</article>`};
+const aimes=()=>{try{return JSON.parse(localStorage.getItem('coups'))||[]}catch(e){return[]}};
+const coup=i=>i.type==='jeu'?`<button class="btn alt" data-coup="${i.id}" ${aimes().includes(i.id)?'disabled':''}>🔥 J’ai envie d’essayer · ${i.coups||0}</button>`:'';
+const card=x=>{const i=eff(x);return `<article class="card">${img(i.image,i.titre)}<h3>${esc(i.titre)}</h3>${par(i)}<p class="mut">${esc([i.plateforme,i.type==='jeu'?ST[i.statut]:''].filter(Boolean).join(' · '))}</p><p>${esc(i.description)}</p><a class="btn alt" href="#fiche/${i.id}">Détails</a>${coup(i)}${btn(i)}${quand(i)}</article>`};
 const list=(a)=>a.length?`<div class="grid">${a.map(card).join('')}</div>`:'<p class="mut">Contenu à venir.</p>';
 const media=u=>!url(u)?'':/\.(mp4|webm)$/i.test(u)?`<video controls preload="metadata" src="${url(u)}"></video>`:/\.(jpe?g|png|webp)$/i.test(u)?img(u,'Capture',''):`<a class="btn alt" href="${url(u)}" target="_blank" rel="noopener">Voir la vidéo</a>`;
 const bloc=(t,v)=>v?`<section class="card"><h2>${t}</h2><p class="pre">${esc(v)}</p></section><br>`:'';
@@ -102,14 +105,15 @@ function animer(){if(admin||!window.IntersectionObserver||matchMedia('(prefers-r
 addEventListener('scroll',()=>{const x=$('#xp');if(x)x.style.transform=`scaleX(${scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)})`},{passive:true});
 const views={
  accueil:()=>`<section class="hero"><p class="mut">${esc(p.titre||'Testeur de jeux vidéo · Créateur numérique')}</p><h1>${mots(p.nom||'Jouer. Analyser. Créer.')}</h1><a class="btn" href="#jeux">Voir les jeux testés</a><a class="btn alt" href="#contact">Me contacter</a></section>${suite()}<h2>Projets à la une</h2>${list(items.filter(i=>i.publie&&i.vedette))}${fin()}`,
- jeux:()=>`<h1>Jeux testés</h1><input id="q" placeholder="Rechercher un jeu ou une plateforme" aria-label="Rechercher"><div id="res">${list(of('jeu'))}</div>`,
+ jeux:()=>`<h1>Jeux testés</h1><input id="q" placeholder="Rechercher un jeu ou une plateforme" aria-label="Rechercher"><p>${[['','Tous'],...Object.entries(ST)].map(([k,l])=>`<button class="btn alt" data-filtre="${k}">${l}</button>`).join('')}</p><div id="res">${list(of('jeu'))}</div>`,
  creations:()=>`<h1>Créations</h1>${of('creation').map(i=>`<section class="card">${img(i.image,i.titre)}<h2>${esc(i.titre)}</h2><p class="pre">${esc(i.description)}</p>${btn(i)}</section><br>`).join('')||'<p class="mut">Contenu à venir.</p>'}`,
  competences:()=>`<h1>Compétences</h1><div class="grid">${of('competence').map(i=>`<article class="card"><h3>${esc(i.titre)}</h3><p class="pre">${esc(i.description)}</p></article>`).join('')||'Contenu à venir.'}</div>`,
  profil:()=>`<h1>${esc(p.nom||'Mon profil')}</h1>${img(p.photo,p.nom,'')}${bloc('Présentation',p.bio)}${bloc('Parcours et expériences',p.parcours)}${bloc('Ambitions',p.ambitions)}`,
- fiche:id=>{const x=items.find(x=>x.id===id),i=x&&eff(x);return i?`<h1>${esc(i.titre)}</h1>${img(i.image,i.titre)}<p class="mut">${esc(i.plateforme)} ${i.type==='jeu'?'· '+ST[i.statut]:''}</p>${par(i)}${btn(i)}${quand(i)}${bloc('Description',i.description)}${bloc('Compte rendu de test',i.compte_rendu)}${bloc('Fonctionnalités examinées',i.fonctionnalites)}${bloc('Observations',i.observations)}<div class="grid">${(i.medias||'').split('\n').map(u=>media(u.trim())).join('')}</div>`:'<h1>Introuvable</h1>'},
+ fiche:id=>{const x=items.find(x=>x.id===id),i=x&&eff(x);return i?`<h1>${esc(i.titre)}</h1>${img(i.image,i.titre)}<p class="mut">${esc(i.plateforme)} ${i.type==='jeu'?'· '+ST[i.statut]:''}</p>${par(i)}<button class="btn alt" data-partage="${i.id}">📤 Partager</button>${btn(i)}${quand(i)}${bloc('Description',i.description)}${bloc('Compte rendu de test',i.compte_rendu)}${bloc('Fonctionnalités examinées',i.fonctionnalites)}${bloc('Observations',i.observations)}<div class="grid">${(i.medias||'').split('\n').map(u=>media(u.trim())).join('')}</div>`:'<h1>Introuvable</h1>'},
  contact:()=>`<h1>Contact</h1><form id="fc" class="card"><label>Nom<input name="nom" required maxlength="100"></label><label>E-mail<input name="email" type="email" required></label><label>Message<textarea name="message" rows="6" required minlength="10" maxlength="4000"></textarea></label><label>Lien de votre jeu à tester (facultatif, https)<input name="lien_jeu" type="url" pattern="https://.*" maxlength="490"></label><input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="mut">Vos coordonnées servent uniquement à vous répondre.</p><button class="btn">Envoyer</button><p role="status"></p></form>${fils().map((j,n)=>`<a class="btn alt" href="#suivi/${esc(j)}">Ma conversation ${n+1}</a>`).join('')}`,
  suivi:j=>`<h1>Conversation</h1><p class="mut">Gardez ce lien privé pour lire les réponses : <br>${esc(lienFil(j||''))}</p><p><button class="btn" data-notif="${esc(j)}">🔔 Me prévenir quand on me répond</button></p><div id="fil">Chargement…</div><form id="fr" class="card" data-jeton="${esc(j)}">${champRep}</form>`,
- admin:()=>besoinCode?`<h1>Vérification</h1><form id="fm" class="card">${champCode}<button class="btn">Valider</button><p role="status"></p></form><button class="btn alt" data-act="out">Annuler</button>`:admin?adminView():!empreinte?`<h1>Administration</h1><div class="card"><p>Étape 1 sur 3</p><button class="btn" data-act="empreinte">👆 Empreinte / Face ID</button></div>`:`<h1>Administration</h1><form id="fl" class="card"><p>Étape 2 sur 3</p><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Connexion</button><p role="status"></p></form>`
+ nouveau:()=>`<h1>Nouveau mot de passe</h1><form id="fw" class="card"><label>Nouveau mot de passe (14 caractères minimum)<input type="password" name="password" minlength="14" autocomplete="new-password" required></label>${a2f?champCode:''}<button class="btn">Enregistrer</button><p role="status"></p></form>`,
+ admin:()=>besoinCode?`<h1>Vérification</h1><form id="fm" class="card">${champCode}<button class="btn">Valider</button><p role="status"></p></form><button class="btn alt" data-act="out">Annuler</button>`:admin?adminView():`<h1>Administration</h1><form id="fl" class="card"><p>Étape 1 sur 2</p><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Connexion</button><button type="button" class="btn alt" data-act="oubli">Mot de passe oublié ?</button><p role="status"></p></form>`
 };
 // conversations
 const UUID=/^[0-9a-f-]{36}$/;
@@ -134,9 +138,23 @@ async function activerNotifications(j){
  const {cle}=ok(await db.functions.invoke('notifier',{body:{}}));
  const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:cle});
  ok(await db.rpc('abonner',{j,s:sub.toJSON()}))}
+// assistant IA (la clé reste sur le serveur)
+const assistant=()=>`<details class="card"><summary>🤖 Assistant IA : remplir une fiche</summary><form id="fia"><label>Type<select name="sorte">${opts({jeu:'Jeu',creation:'Création',competence:'Compétence'},'jeu')}</select></label><label>Vos notes (ce que vous avez vraiment fait et vu)<textarea name="notes" rows="4" required></textarea></label><label>Photos (3 maximum)<input type="file" name="photos" accept="image/*" multiple></label><p class="mut">Vos notes et photos sont envoyées à Google Gemini : rien de confidentiel.</p><button class="btn">Rédiger la fiche</button><p role="status"></p></form></details>`;
+async function reduire(f){const b=await createImageBitmap(f),k=Math.min(1,1024/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c}
+async function envoyer(c){const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8)),path=crypto.randomUUID()+'.jpg';ok(await db.storage.from('medias').upload(path,blob,{contentType:'image/jpeg'}));return db.storage.from('medias').getPublicUrl(path).data.publicUrl}
+async function rediger(f,d){const C=await Promise.all([...f.elements.photos.files].slice(0,3).map(reduire)),images=C.map(c=>c.toDataURL('image/jpeg',.8).split(',')[1]);
+ const R=ok(await db.functions.invoke('assistant',{body:{type:d.sorte,notes:d.notes,images}}));if(R.erreur)throw Error(R.erreur);
+ app.innerHTML=adminView(null,d.sorte);messages();const fi=$('#fi');for(const [k,v] of Object.entries(R.fiche)){const c=fi.elements[k];if(c&&v)c.value=Array.isArray(v)?v.join('\n'):String(v)}
+ const urls=[];for(const c of C)if(fi.elements.image)urls.push(await envoyer(c));
+ if(urls.length){fi.elements.image.value=urls[0];if(fi.elements.medias)fi.elements.medias.value=urls.slice(1).join('\n')}
+ const l=d.notes.match(/https:\/\/\S+/);if(l&&fi.elements.lien)fi.elements.lien.value=l[0];
+ fi.closest('details').open=true;fi.scrollIntoView();alert('Fiche proposée : relisez et corrigez avant d’enregistrer.')}
+// partage et compte à rebours
+const reste=d=>{let t=Math.max(0,Math.floor((Date.parse(d)-Date.now())/1000));const j=Math.floor(t/86400);return `⏳ ${j?j+' j ':''}${new Date(t%86400*1000).toISOString().slice(11,19)}`};
+setInterval(()=>document.querySelectorAll?.('[data-compte]').forEach(e=>e.textContent=reste(e.dataset.compte)),1000);
 // administration
 const champCode='<label>Code à 6 chiffres de l’application<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label>';
-const securite=()=>`<div class="card"><h2>Sécurité</h2><button class="btn" data-act="cle">👆 Ajouter mon empreinte / Face ID</button>${a2f?'<p>Double authentification active.</p>':'<button class="btn" data-act="mfa">Activer la double authentification</button><div id="mfa"></div>'}<form id="fw"><label>Nouveau mot de passe<input type="password" name="password" minlength="14" autocomplete="new-password" required></label>${a2f?champCode:''}<button class="btn">Changer le mot de passe</button><p role="status"></p></form></div>`;
+const securite=()=>`<div class="card"><h2>Sécurité</h2>${a2f?'<p>Double authentification active.</p>':'<button class="btn" data-act="mfa">Activer la double authentification</button><div id="mfa"></div>'}<form id="fw"><label>Nouveau mot de passe<input type="password" name="password" minlength="14" autocomplete="new-password" required></label>${a2f?champCode:''}<button class="btn">Changer le mot de passe</button><p role="status"></p></form></div>`;
 const F={titre:'Titre',description:'Description',plateforme:'Plateforme',createur:'Créateur du jeu (personne ou studio)',compte_rendu:'Compte rendu',fonctionnalites:'Fonctionnalités examinées',observations:'Observations',image:'Image de couverture (lien https)',medias:'Captures et vidéos (un lien par ligne)',lien:'Lien officiel'};
 const PF={nom:'Nom',titre:'Titre professionnel',bio:'Présentation',parcours:'Parcours',ambitions:'Ambitions',photo:'Photo (lien https)'};
 const LONG=['description','compte_rendu','fonctionnalites','observations','medias','bio','parcours','ambitions'];
@@ -144,7 +162,7 @@ const field=(k,l,v)=>`<label>${l}${LONG.includes(k)?`<textarea name="${k}" rows=
 const opts=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
 const check=(n,l,v)=>`<p><label><input type="checkbox" name="${n}" ${v?'checked':''}>${l}</label></p>`;
 function adminView(id,type){const i=items.find(x=>x.id===id)||{type:type||'jeu',statut:'developpement'};
- return `<h1>Administration</h1><button class="btn alt" data-act="out">Déconnexion</button><p><button class="btn" data-new="jeu">➕ Jeu</button><button class="btn" data-new="competence">➕ Compétence</button><button class="btn" data-new="creation">➕ Création</button></p>
+ return `<h1>Administration</h1><button class="btn alt" data-act="out">Déconnexion</button>${assistant()}<p><button class="btn" data-new="jeu">➕ Jeu</button><button class="btn" data-new="competence">➕ Compétence</button><button class="btn" data-new="creation">➕ Création</button></p>
 <details ${i.id||type?'open':''}><summary class="btn alt">📝 Formulaire : ${({jeu:'jeu',creation:'création',competence:'compétence'})[i.type]}</summary><form id="fi" class="card" data-id="${i.id||''}"><h2>${i.id?'Modifier':'Ajouter'}</h2><input type="hidden" name="type" value="${i.type}">${i.type==='jeu'?`<label>Statut (jeux)<select name="statut">${opts(ST,i.statut)}</select></label>${Object.entries(F).map(([k,l])=>field(k,l,k==='lien'?i.lien||i.prog:i[k])).join('')}<label>Sortie programmée (facultatif)<input type="datetime-local" name="sortie" value="${local(i.sortie)}"></label>${check('officiel','Je confirme que ce lien est officiel (public dès sa sortie)',i.lien||i.prog)}${check('vedette','Mettre à la une',i.vedette)}${check('publie','Publier sur le site',i.publie)}`:presentation(i)}<button class="btn">Enregistrer</button><p role="status"></p></form></details>
 <details><summary class="btn alt">📚 Mes contenus (${items.length})</summary>${items.map(x=>`<p class="card">${esc(x.titre)} <span class="mut">(${x.type}${x.publie?'':', brouillon'})</span><br><button class="btn alt" data-edit="${x.id}">Modifier</button><button class="btn alt" data-del="${x.id}">Supprimer</button></p>`).join('')}</details>
 <details><summary class="btn alt">👤 Modifier mon profil</summary><form id="fp" class="card">${Object.entries(PF).map(([k,l])=>field(k,l,p[k])).join('')}<button class="btn">Enregistrer le profil</button><p role="status"></p></form></details><br><details><summary class="btn alt">✉️ Messages reçus</summary><div id="msgs"></div></details><details><summary class="btn alt">🔒 Sécurité</summary>${securite()}</details>`}
@@ -153,9 +171,11 @@ async function messages(){const m=ok(await db.from('messages').select('*')),R=ok
  const jour=t=>new Date(t).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
  const fil=x=>`<details class="card"><summary>${x.attend?'🔴 ':'✅ '}${jour(x.date)} — ${esc(x.message.slice(0,40))}</summary><p class="pre">${esc(x.message)}</p>${jeu(x.lien_jeu)}${url(x.lien_jeu)?'<p class="mut">Prudence : lien d’un inconnu. Aucun mot de passe, aucune installation douteuse.</p>':''}<div data-rep="${x.id}"></div><form id="fr" data-m="${x.id}">${champRep}</form><p><a class="btn alt" href="mailto:${encodeURIComponent(x.email)}?body=${encodeURIComponent('Ma réponse est ici : '+lienFil(x.jeton))}">Prévenir par e-mail</a><button class="btn alt" data-msg="${x.id}">Supprimer</button></p></details>`;
  $('#msgs').innerHTML=Object.values(G).map(g=>g.sort((a,b)=>b.date-a.date)).sort((a,b)=>b[0].date-a[0].date).map(g=>`<details class="card"><summary>👤 ${esc(g[0].nom)} (${g.length})${g.some(x=>x.attend)?' 🔴 à répondre':''}<br><span class="mut">${esc(g[0].email)}</span></summary>${g.map(fil).join('')}</details><br>`).join('')||'Aucun message.';await majReponses()}
-function render(){const [v,id]=location.hash.slice(1).split('/'),k=admin?'admin':views[v]?v:'accueil';
+$('#aide')?.addEventListener?.('submit',async e=>{e.preventDefault();const f=e.target,z=$('#rep');z.textContent='…';try{z.textContent=ok(await db.functions.invoke('guide',{body:{question:f.elements.q.value}})).reponse}catch(x){z.textContent='Guide indisponible.'}});
+$('#aide')?.addEventListener?.('click',e=>{if(e.target.tagName==='A')$('#aide').open=false});
+function render(){const [v,id]=location.hash.slice(1).split('/'),k=v==='nouveau'?v:admin?'admin':views[v]?v:'accueil';
  $('nav').innerHTML=admin?'<a class="on" href="#admin">Administration</a>':Object.entries(PAGES).map(([h,l])=>`<a href="#${h}" class="${h===k?'on':''}">${l}</a>`).join('');
- app.innerHTML=views[k](id);animer();document.title=(PAGES[k]||'Portfolio')+' — '+(p.nom||'Portfolio gaming');scrollTo(0,0);
+ app.innerHTML=views[k](id);const a=$('#aide');if(a)a.hidden=k==='admin';animer();document.title=(PAGES[k]||'Portfolio')+' — '+(p.nom||'Portfolio gaming');scrollTo(0,0);
  if(k==='admin'&&admin)messages().catch(fail);if(k==='suivi')majFil(id).catch(fail);}
 const fail=e=>alert('Erreur : '+e.message);
 app.addEventListener('input',e=>{if(e.target.id==='q'){const q=e.target.value.toLowerCase();$('#res').innerHTML=list(of('jeu').filter(i=>(i.titre+' '+i.plateforme).toLowerCase().includes(q)))}});
@@ -169,9 +189,10 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,s=f.
  else if(f.id==='fl'){ok(await db.auth.signInWithPassword(d));await load();if(!admin&&!besoinCode){await db.auth.signOut();throw Error('Compte non autorisé')}render()}
  else if(f.id==='fr'){if(f.dataset.jeton){ok(await db.rpc('ecrire_fil',{j:f.dataset.jeton,t:d.texte}));f.reset();await majFil(f.dataset.jeton)}
   else{ok(await db.from('reponses').insert({message_id:f.dataset.m,texte:d.texte}));f.reset();await majReponses();const n=await db.functions.invoke('notifier',{body:{message_id:Number(f.dataset.m)}});s.textContent=n.data?.envoyes?'Envoyé, la personne est notifiée.':'Envoyé. Pas de notification : la personne ne l’a pas activée.';b.disabled=false;return}s.textContent='Envoyé.'}
- else if(f.id==='fm'){const factorId=ok(await db.auth.mfa.listFactors()).totp[0].id;ok(await db.auth.mfa.challengeAndVerify({factorId,code:d.code}));await load();if(!admin){await quitter();render();throw Error('Accès refusé : recommencez par l’empreinte.')}render()}
+ else if(f.id==='fia'){s.textContent='L’IA rédige… (quelques secondes)';await rediger(f,d);return}
+ else if(f.id==='fm'){const factorId=ok(await db.auth.mfa.listFactors()).totp[0].id;ok(await db.auth.mfa.challengeAndVerify({factorId,code:d.code}));await load();if(!admin){await quitter();render();throw Error('Accès refusé.')}render()}
  else if(f.id==='fe'){ok(await db.auth.mfa.challengeAndVerify({factorId:f.dataset.factor,code:d.code}));await load();render()}
- else if(f.id==='fw'){if(a2f){const factorId=ok(await db.auth.mfa.listFactors()).totp[0].id;ok(await db.auth.mfa.challengeAndVerify({factorId,code:d.code}))}ok(await db.auth.updateUser({password:d.password}));f.reset();s.textContent='Mot de passe changé.'}
+ else if(f.id==='fw'){if(a2f){const factorId=ok(await db.auth.mfa.listFactors()).totp[0].id;ok(await db.auth.mfa.challengeAndVerify({factorId,code:d.code}))}ok(await db.auth.updateUser({password:d.password}));f.reset();s.textContent='Mot de passe changé.';if(location.hash==='#nouveau'){alert('✅ Mot de passe changé. Reconnectez-vous.');await quitter();location.hash='admin'}}
  else if(f.id==='fp'){ok(await db.from('profil').update(d).eq('id',1).select().single());await load();render();alert('✅ Profil enregistré.')}
  else{for(const k of ['vedette','publie'])d[k]=!!d[k];d.lien=(d.lien||'').trim();
   d.sortie=d.type==='jeu'&&d.sortie?new Date(d.sortie).toISOString():null;
@@ -188,9 +209,11 @@ app.addEventListener('click',async e=>{const d=e.target.dataset;try{
  if(d.act==='mfa'){for(const x of ok(await db.auth.mfa.listFactors()).all)if(x.status!=='verified')ok(await db.auth.mfa.unenroll({factorId:x.id}));
   const m=ok(await db.auth.mfa.enroll({factorType:'totp',friendlyName:'Portfolio'}));
   $('#mfa').innerHTML=`<p>Dans Google Authenticator : + puis « Saisir une clé de configuration ». Copiez cette clé :</p><p><b>${esc(m.totp.secret)}</b></p><form id="fe" data-factor="${esc(m.id)}">${champCode}<button class="btn">Confirmer</button><p role="status"></p></form>`}
- if(d.act==='empreinte'){ok(await db.auth.signInWithPasskey());await db.auth.signOut({scope:'local'});empreinte=true;await load();render()}
- if(d.act==='cle'){choix=true;try{ok(await db.auth.registerPasskey());alert('✅ Empreinte / Face ID enregistré.')}finally{choix=false}}
  if(d.notif){await activerNotifications(d.notif);e.target.textContent='✅ Notifications activées';e.target.disabled=true}
+ if(d.partage){const u=location.origin+location.pathname+'#fiche/'+d.partage;if(navigator.share)await navigator.share({url:u}).catch(()=>{});else{await navigator.clipboard.writeText(u);alert('Lien copié.')}}
+ if(d.filtre!==undefined)$('#res').innerHTML=list(of('jeu').filter(i=>!d.filtre||eff(i).statut===d.filtre));
+ if(d.coup){ok(await db.rpc('aimer',{i:d.coup}));try{localStorage.setItem('coups',JSON.stringify([...aimes(),d.coup]))}catch(x){}const j=items.find(x=>x.id===d.coup);j.coups=(j.coups||0)+1;e.target.textContent='🔥 J’ai envie d’essayer · '+j.coups;e.target.disabled=true}
+ if(d.act==='oubli'){const m=e.target.form.elements.email.value.trim();if(!m)throw Error('Écrivez d’abord votre e-mail.');ok(await db.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname}));alert('Si ce compte existe, un e-mail vient d’être envoyé. Regardez aussi les indésirables.')}
  if(d.act==='out'){empreinte=false;await db.auth.signOut();await load();render()}
  if((d.del||d.msg)&&confirm('Supprimer définitivement ?')){ok(await db.from(d.del?'items':'messages').delete().eq('id',d.del||d.msg));await load();render()}
 }catch(x){fail(x)}});
@@ -204,5 +227,5 @@ document.addEventListener('visibilitychange',async()=>{if(document.hidden){parti
  if(long&&(admin||besoinCode)){try{await quitter()}catch(e){}render()}});
 (async()=>{if(top!==self){app.textContent='Affichage dans un cadre refusé.';return}try{if(!CONFIG.url||!CONFIG.key){app.innerHTML='<h1>Configuration requise</h1><p>Renseignez config.js (voir LISEZMOI).</p>';return}
  try{localStorage.removeItem('sb-'+new URL(CONFIG.url).hostname.split('.')[0]+'-auth-token')}catch(e){}
- db=supabase.createClient(CONFIG.url,CONFIG.key,{auth:{persistSession:false,experimental:{passkey:true}}});await load();render()}catch(e){app.textContent='Site momentanément indisponible : '+e.message}})();
+ const recup=(location.hash||'').includes('type=recovery');db=supabase.createClient(CONFIG.url,CONFIG.key,{auth:{persistSession:false}});if(recup){await db.auth.getSession();history.replaceState(null,'','#nouveau')}await load();render()}catch(e){app.textContent='Site momentanément indisponible : '+e.message}})();
 </script></body></html>
