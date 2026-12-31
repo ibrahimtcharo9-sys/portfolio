@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-saXfWzGGkX9BFiFZLxzMQ3hTZ5aCH/QImiT2mAn1hdg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-Uv6s7i82d/o/yWy7VKwspGY8oItkIfem3ja4asQPEaU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:title" content="ROUMAD — Testeur de jeux vidéo">
 <meta property="og:description" content="Découvrez les jeux testés, les créations et proposez votre jeu à tester.">
@@ -54,7 +54,7 @@ nav a.on{box-shadow:inset 0 -3px #ffc300}
 #aide{position:fixed;right:12px;bottom:12px;z-index:8;max-width:min(330px,92vw);max-height:75vh;overflow:auto;background:#10143af2;animation:teinte 5s linear infinite}#aide:not([open]){padding:10px 16px;border-radius:40px}
 main img{cursor:zoom-in}#zoom{border:0;background:none;padding:0;max-width:96vw}#zoom img{max-height:90vh;margin:auto}#zoom::backdrop{background:#000e}
 </style></head><body>
-<div id="xp"></div><details id="aide" class="card"><summary aria-label="Guide">🤖 Guide</summary><p>Où voulez-vous aller ?</p><p><a class="btn alt" href="#jeux">🎮 Jeux</a><a class="btn alt" href="#creations">🚀 Créations</a><a class="btn alt" href="#competences">⭐ Compétences</a><a class="btn alt" href="#contact">✉️ Proposer un jeu</a></p><form id="fg"><input name="q" maxlength="300" placeholder="Posez votre question" aria-label="Question au guide" required><button class="btn">Demander</button></form><p id="rep" class="pre" role="status"></p><p class="mut">Question traitée par Google Gemini : n’écrivez rien de personnel.</p></details><nav aria-label="Navigation"></nav><main id="app" aria-live="polite">Chargement…</main>
+<div id="xp"></div><details id="aide" class="card"><summary aria-label="Guide">🤖 Guide</summary><p>Où voulez-vous aller ?</p><p><a class="btn alt" href="#jeux">🎮 Jeux</a><a class="btn alt" href="#creations">🚀 Créations</a><a class="btn alt" href="#competences">⭐ Compétences</a><a class="btn alt" href="#contact">✉️ Proposer un jeu</a></p><form id="fg"><input name="q" maxlength="300" placeholder="Posez votre question" aria-label="Question au guide" required><button type="button" class="btn alt" data-micro="q">🎤 Parler</button><button class="btn">Demander</button></form><p id="rep" class="pre" role="status"></p><p class="mut">Question traitée par Google Gemini : n’écrivez rien de personnel.</p></details><nav aria-label="Navigation"></nav><main id="app" aria-live="polite">Chargement…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
@@ -143,19 +143,29 @@ async function activerNotifications(j){
  const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:cle});
  ok(await db.rpc('abonner',{j,s:sub.toJSON()}))}
 // assistant IA (la clé reste sur le serveur)
-const assistant=()=>`<details class="card"><summary>🤖 Assistant IA : remplir une fiche</summary><form id="fia"><label>Type<select name="sorte">${opts({jeu:'Jeu',creation:'Création',competence:'Compétence'},'jeu')}</select></label><label>Vos notes (ce que vous avez vraiment fait et vu)<textarea name="notes" rows="4" required></textarea></label><label>Photos (15 maximum ; l’IA regarde les 3 premières)<input type="file" name="photos" accept="image/*" multiple></label><p class="mut">Vos notes et photos sont envoyées à Google Gemini : rien de confidentiel.</p><button class="btn">Rédiger la fiche</button><p role="status"></p></form></details>`;
+const assistant=()=>`<details class="card"><summary>🤖 Assistant IA : remplir une fiche</summary><form id="fia"><label>Type<select name="sorte">${opts({jeu:'Jeu',creation:'Création',competence:'Compétence'},'jeu')}</select></label><label>Vos notes (ce que vous avez vraiment fait et vu)<textarea name="notes" rows="6" placeholder="Dites : le nom, la plateforme, les fonctionnalités testées, ce qui marche, les problèmes, vos idées, puis collez le lien." required></textarea></label><button type="button" class="btn alt" data-micro="notes">🎤 Parler</button><label>Fonctionnalités testées (jeu)<textarea name="fonctionnalites" rows="3"></textarea></label><button type="button" class="btn alt" data-micro="fonctionnalites">🎤 Parler</button><label>Mes observations (jeu)<textarea name="observations" rows="3"></textarea></label><button type="button" class="btn alt" data-micro="observations">🎤 Parler</button><label>Lien à écrire (facultatif, https)<input name="lien" type="url"></label><label>Photos (15 maximum ; l’IA regarde les 3 premières)<input type="file" name="photos" accept="image/*" multiple></label><p class="mut">Vos notes et photos sont envoyées à Google Gemini : rien de confidentiel.</p><button class="btn">Rédiger la fiche</button><p role="status"></p></form></details>`;
 async function reduire(f){const b=await createImageBitmap(f),k=Math.min(1,1024/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c}
 async function envoyer(c){const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8)),path=crypto.randomUUID()+'.jpg';ok(await db.storage.from('medias').upload(path,blob,{contentType:'image/jpeg'}));return db.storage.from('medias').getPublicUrl(path).data.publicUrl}
 async function rediger(f,d){const C=await Promise.all([...f.elements.photos.files].slice(0,15).map(reduire)),images=C.slice(0,3).map(c=>{const m=document.createElement('canvas'),k=Math.min(1,640/Math.max(c.width,c.height));m.width=c.width*k;m.height=c.height*k;m.getContext('2d').drawImage(c,0,0,m.width,m.height);return m.toDataURL('image/jpeg',.7).split(',')[1]});
- const R=ok(await db.functions.invoke('assistant',{body:{type:d.sorte,notes:d.notes,images}}));if(R.erreur)throw Error(R.erreur);
+ const R=ok(await db.functions.invoke('assistant',{body:{type:d.sorte,notes:[d.notes,d.fonctionnalites&&'Fonctionnalités testées : '+d.fonctionnalites,d.observations&&'Observations : '+d.observations].filter(Boolean).join('\n'),images}}));if(R.erreur)throw Error(R.erreur);
  app.innerHTML=adminView(null,d.sorte);messages();const fi=$('#fi');for(const [k,v] of Object.entries(R.fiche)){const c=fi.elements[k];if(c&&v)c.value=Array.isArray(v)?v.join('\n'):String(v)}
+ for(const k of ['fonctionnalites','observations'])if(d[k]&&fi.elements[k])fi.elements[k].value=d[k];
  const urls=fi.elements.image?await Promise.all(C.map(envoyer)):[];
  if(urls.length){fi.elements.image.value=urls[0];if(fi.elements.medias)fi.elements.medias.value=urls.slice(1).join('\n')}
- const l=d.notes.match(/https:\/\/\S+/);if(l&&fi.elements.lien)fi.elements.lien.value=l[0];
+ const l=d.notes.match(/https:\/\/\S+/);if(fi.elements.lien&&(d.lien||l))fi.elements.lien.value=d.lien||l[0];
  fi.closest('details').open=true;fi.scrollIntoView();alert('Fiche proposée : relisez et corrigez avant d’enregistrer.')}
 // partage et compte à rebours
 const reste=d=>{let t=Math.max(0,Math.floor((Date.parse(d)-Date.now())/1000));const j=Math.floor(t/86400);return `⏳ ${j?j+' j ':''}${new Date(t%86400*1000).toISOString().slice(11,19)}`};
 setInterval(()=>document.querySelectorAll?.('[data-compte]').forEach(e=>e.textContent=reste(e.dataset.compte)),1000);
+// dictée vocale (reconnaissance fournie par le navigateur)
+let ecoute;
+function parler(e){const b=e.target;if(!b.dataset?.micro)return;
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert('La voix ne marche pas ici : ouvrez le site dans Chrome, ou utilisez le micro du clavier.');return}
+ if(ecoute){ecoute.stop();return}
+ const c=b.form.elements[b.dataset.micro];ecoute=new R();ecoute.lang='fr-FR';ecoute.continuous=true;
+ ecoute.onresult=v=>{for(let i=v.resultIndex;i<v.results.length;i++)if(v.results[i].isFinal)c.value=(c.value+' '+v.results[i][0].transcript).trim()};
+ ecoute.onerror=v=>{if(v.error==='not-allowed')alert('Autorisez le micro dans les réglages du navigateur.')};
+ ecoute.onend=()=>{ecoute=null;b.textContent='🎤 Parler'};ecoute.start();b.textContent='⏹ Arrêter'}
 // administration
 const champCode='<label>Code à 6 chiffres de l’application<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label>';
 const securite=()=>`<div class="card"><h2>Sécurité</h2>${a2f?'<p>Double authentification active.</p>':'<button class="btn" data-act="mfa">Activer la double authentification</button><div id="mfa"></div>'}<form id="fw"><label>Nouveau mot de passe<input type="password" name="password" minlength="14" autocomplete="new-password" required></label>${a2f?champCode:''}<button class="btn">Changer le mot de passe</button><p role="status"></p></form></div>`;
@@ -224,6 +234,7 @@ app.addEventListener('click',async e=>{const d=e.target.dataset;try{
 let choix=false,empreinte=false;
 async function quitter(){empreinte=false;admin=besoinCode=a2f=false;app.innerHTML='';await db.auth.signOut({scope:'local'});await load()}
 addEventListener('hashchange',render);
+app.addEventListener('click',parler);$('#aide')?.addEventListener?.('click',parler);
 app.addEventListener('click',e=>{const t=e.target;if(t.tagName!=='IMG'||t.closest('a')||admin)return;const d=document.createElement('dialog'),g=document.createElement('img');d.id='zoom';g.src=t.src;g.alt=t.alt;d.append(g);d.onclick=()=>d.remove();d.onclose=()=>d.remove();document.body.append(d);d.showModal()});
 app.addEventListener('click',e=>{if(e.target.type==='file')choix=true});
 let parti=0;
