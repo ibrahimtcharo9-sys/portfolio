@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-L971mSRgAE9Vuuvqrk7raYC8cCkll11ItFHXRB850Zw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-phYtDwZfA+Zp8aP2QS2AUvd5mtyOVJwJYlnitXzp/xA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:title" content="ROUMAD — Testeur de jeux vidéo">
 <meta property="og:description" content="Découvrez les jeux testés, les créations et proposez votre jeu à tester.">
@@ -65,7 +65,7 @@ body{animation-duration:40s}h1,h2{background-image:linear-gradient(100deg,#ffd60
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const url=u=>/^https:\/\/\S+$/.test(u||'')?esc(u):'';
-const ST={disponible:'Disponible',developpement:'En développement',bientot:'Bientôt disponible',prive:'Test privé',playtest:'En playtest'};
+const ST={disponible:'Disponible',developpement:'En développement',bientot:'Bientôt disponible',prive:'Test privé',validation:'En validation sur Google Play'};
 const PAGES={accueil:'Accueil',jeux:'Jeux testés',creations:'Créations',competences:'Compétences',profil:'Profil',contact:'Contact'};
 let db,items=[],p={},admin=false,besoinCode=false,a2f=false;
 const ok=r=>{if(r.error)throw r.error;return r.data};
@@ -88,7 +88,7 @@ const quand=i=>i.type==='jeu'&&i.sortie&&!i.ouvert?`<p class="mot" data-compte="
 const local=d=>d?new Date(Date.parse(d)-new Date(d).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
 const img=(u,a,c='cover')=>url(u)?`<img class="${c}" src="${url(u)}" alt="${esc(a)}" loading="lazy">`:'';
 const btn=i=>i.type!=='jeu'?(url(i.lien)?`<a class="btn" href="${url(i.lien)}" target="_blank" rel="noopener">Voir le projet</a>`:'')
-:(i.statut==='disponible'||i.statut==='playtest')&&url(i.lien)?`<a class="btn" href="${url(i.lien)}" target="_blank" rel="noopener">${i.statut==='playtest'?'REJOINDRE LE PLAYTEST':'TESTER LE JEU'}</a>`:'<button class="btn" disabled>TESTER LE JEU</button>';
+:i.statut==='disponible'&&url(i.lien)?`<a class="btn" href="${url(i.lien)}" target="_blank" rel="noopener">${i.lien.startsWith('https://play.google.com/')?'TÉLÉCHARGER SUR PLAY STORE':'TESTER LE JEU'}</a>`:`<button class="btn" disabled>${i.statut==='validation'?'BIENTÔT SUR PLAY STORE':'TESTER LE JEU'}</button>`;
 const par=i=>i.type==='jeu'&&i.createur?`<p class="mut">👤 Créé par ${esc(i.createur)}</p>`:'';
 const aimes=()=>{try{return JSON.parse(localStorage.getItem('coups'))||[]}catch(e){return[]}};
 const coup=i=>i.type==='jeu'?`<button class="btn alt" data-coup="${i.id}" ${aimes().includes(i.id)?'disabled':''}>🔥 J’ai envie d’essayer · ${i.coups||0}</button>`:'';
@@ -230,8 +230,8 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,s=f.
   d.sortie=d.type==='jeu'&&d.sortie?new Date(d.sortie).toISOString():null;
   if(d.sortie&&!d.lien)throw Error('Ajoutez le lien qui s’ouvrira à la sortie.');
   if(d.sortie&&d.statut==='disponible')d.statut='bientot';
-  if(d.lien&&d.type==='jeu'&&d.statut!=='disponible'&&d.statut!=='playtest'&&!d.sortie)throw Error('Jeu pas encore disponible : indiquez une « Sortie programmée ».');
-  if(d.lien&&(!url(d.lien)||(d.type==='jeu'&&!d.officiel)))throw Error(d.type==='jeu'?'Lien https et confirmation officielle obligatoires.':'Le lien doit commencer par https://');delete d.officiel;const prog=d.sortie?d.lien:'';if(prog)d.lien='';
+  if(d.lien&&d.type==='jeu'&&d.statut!=='disponible'&&d.statut!=='validation'&&!d.sortie)throw Error('Jeu pas encore disponible : indiquez une « Sortie programmée ».');
+  if(d.lien&&(!url(d.lien)||(d.type==='jeu'&&!d.officiel)))throw Error(d.type==='jeu'?'Lien https et confirmation officielle obligatoires.':'Le lien doit commencer par https://');delete d.officiel;const val=d.type==='jeu'&&d.statut==='validation';if(val){d.sortie=null;if(d.lien&&!d.lien.startsWith('https://play.google.com/store/apps/details?id='))throw Error('Collez le lien Google Play : https://play.google.com/store/apps/details?id=…')}const prog=d.sortie||val?d.lien:'';if(prog)d.lien='';
   const row=ok(await(f.dataset.id?db.from('items').update(d).eq('id',f.dataset.id):db.from('items').insert(d)).select().single());f.dataset.id=row.id;
   ok(await(prog?db.from('liens').upsert({item_id:row.id,lien:prog}):db.from('liens').delete().eq('item_id',row.id)));await load();render();alert('✅ Enregistré.')}
  }catch(x){s.textContent='Erreur : '+x.message}b.disabled=false});
