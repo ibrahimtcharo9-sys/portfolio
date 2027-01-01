@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-phYtDwZfA+Zp8aP2QS2AUvd5mtyOVJwJYlnitXzp/xA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js 'sha256-Z9akTpFW/5KO23NxIFxOS7aJL2SJtPcYElPkvDfxwVw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; media-src https:; connect-src https://joqwgtiaqxadqgkumanu.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:title" content="ROUMAD — Testeur de jeux vidéo">
 <meta property="og:description" content="Découvrez les jeux testés, les créations et proposez votre jeu à tester.">
@@ -179,11 +179,6 @@ async function chargerStats(){const el=$('#stats');if(!el||!db?.rpc)return;const
  const max=Math.max(1,...x.jours.map(j=>j.n));
  const c=(l,v)=>`<div class="card"><b style="font-size:1.8rem;color:#ffd60a">${Number(v)}</b><br><span class="mut">${l}</span></div>`;
  el.innerHTML=`<div class="grid" style="grid-template-columns:1fr 1fr">${c('Visiteurs (appareils)',x.visiteurs)}${c('Pages vues',x.vues)}${c('Vues sur 24 h',x.vues_jour)}${c('Vues sur 7 jours',x.vues_semaine)}${c('Messages reçus',x.messages)}${c('Notifications activées',x.notifications)}${c('Questions au guide',x.questions_guide)}${c('« Envie d’essayer »',x.jaime)}${c('Contenus publiés',x.publies)}</div><h3>7 derniers jours</h3>${x.jours.map(j=>`<div style="display:flex;gap:8px;align-items:center"><span class="mut">${esc(j.j)}</span><span style="height:10px;border-radius:5px;background:linear-gradient(90deg,#ffc300,#e5383b);width:${j.n/max*60}%"></span><b>${Number(j.n)}</b></div>`).join('')}<h3>Pages les plus vues</h3>${Object.entries(x.pages).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<p>${esc(PAGES[p]||'Fiche d’un contenu')} : <b>${Number(n)}</b></p>`).join('')||'<p class="mut">Aucune visite comptée.</p>'}`}
-// porte d'entrée : seule l'empreinte du mot secret figure dans le code
-let porte=false;
-async function ouvrir(){const [v,m]=(location.hash||'').slice(1).split('/');if(v!=='admin'||!m)return;
- const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m)))].map(x=>x.toString(16).padStart(2,'0')).join('');
- if(h==='1125f8009ae4569fcd91dd7597f17178a7816edb78f16181e255f2672112d9eb')porte=true}
 // administration
 const champCode='<label>Code à 6 chiffres de l’application<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label>';
 const securite=()=>`<div class="card"><h2>Sécurité</h2>${a2f?'<p>Double authentification active.</p>':'<button class="btn" data-act="mfa">Activer la double authentification</button><div id="mfa"></div>'}<form id="fw"><label>Nouveau mot de passe<input type="password" name="password" minlength="14" autocomplete="new-password" required></label>${a2f?champCode:''}<button class="btn">Changer le mot de passe</button><p role="status"></p></form></div>`;
@@ -205,7 +200,7 @@ async function messages(){chargerStats().catch(e=>{const el=$('#stats');if(el)el
  $('#msgs').innerHTML=Object.values(G).map(g=>g.sort((a,b)=>b.date-a.date)).sort((a,b)=>b[0].date-a[0].date).map(g=>`<details class="card"><summary>👤 ${esc(g[0].nom)} (${g.length})${g.some(x=>x.attend)?' 🔴 à répondre':''}<br><span class="mut">${esc(g[0].email)}</span></summary>${g.map(fil).join('')}</details><br>`).join('')||'Aucun message.';await majReponses()}
 $('#aide')?.addEventListener?.('submit',async e=>{e.preventDefault();const f=e.target,z=$('#rep');z.textContent='…';try{z.textContent=ok(await db.functions.invoke('guide',{body:{question:f.elements.q.value}})).reponse}catch(x){z.textContent='Guide indisponible.'}});
 $('#aide')?.addEventListener?.('click',e=>{if(e.target.tagName==='A')$('#aide').open=false});
-function render(){const [v,id]=location.hash.slice(1).split('/'),k=v==='nouveau'?v:admin?'admin':v==='admin'&&!porte&&!besoinCode?'accueil':views[v]?v:'accueil';
+function render(){const [v,id]=location.hash.slice(1).split('/'),k=v==='nouveau'?v:admin?'admin':views[v]?v:'accueil';
  $('nav').innerHTML=admin?'<a class="on" href="#admin">Administration</a>':Object.entries(PAGES).map(([h,l])=>`<a href="#${h}" class="${h===k?'on':''}">${l}</a>`).join('');
  app.innerHTML=views[k](id);const a=$('#aide');if(a)a.hidden=k==='admin';animer();compterVisite(k);document.title=(PAGES[k]||'Portfolio')+' — '+(p.nom||'Portfolio gaming');scrollTo(0,0);
  if(k==='admin'&&admin)messages().catch(fail);if(k==='suivi')majFil(id).catch(fail);}
@@ -251,7 +246,7 @@ app.addEventListener('click',async e=>{const d=e.target.dataset;try{
 }catch(x){fail(x)}});
 let choix=false,empreinte=false;
 async function quitter(){empreinte=false;admin=besoinCode=a2f=false;app.innerHTML='';await db.auth.signOut({scope:'local'});await load()}
-addEventListener('hashchange',async()=>{await ouvrir();render()});
+addEventListener('hashchange',render);
 app.addEventListener('click',parler);$('#aide')?.addEventListener?.('click',parler);
 app.addEventListener('click',e=>{const t=e.target;if(t.tagName!=='IMG'||t.closest('a')||admin)return;const d=document.createElement('dialog'),g=document.createElement('img');d.id='zoom';g.src=t.src;g.alt=t.alt;d.append(g);d.onclick=()=>d.remove();d.onclose=()=>d.remove();document.body.append(d);d.showModal()});
 app.addEventListener('click',e=>{if(e.target.type==='file')choix=true});
@@ -261,5 +256,5 @@ document.addEventListener('visibilitychange',async()=>{if(document.hidden){parti
  if(long&&(admin||besoinCode)){try{await quitter()}catch(e){}render()}});
 (async()=>{if(top!==self){app.textContent='Affichage dans un cadre refusé.';return}try{if(!CONFIG.url||!CONFIG.key){app.innerHTML='<h1>Configuration requise</h1><p>Renseignez config.js (voir LISEZMOI).</p>';return}
  try{localStorage.removeItem('sb-'+new URL(CONFIG.url).hostname.split('.')[0]+'-auth-token')}catch(e){}
- const recup=(location.hash||'').includes('type=recovery');db=supabase.createClient(CONFIG.url,CONFIG.key,{auth:{persistSession:false}});if(recup){await db.auth.getSession();history.replaceState(null,'','#nouveau')}await ouvrir();await load();render()}catch(e){app.textContent='Site momentanément indisponible : '+e.message}})();
+ const recup=(location.hash||'').includes('type=recovery');db=supabase.createClient(CONFIG.url,CONFIG.key,{auth:{persistSession:false}});if(recup){await db.auth.getSession();history.replaceState(null,'','#nouveau')}await load();render()}catch(e){app.textContent='Site momentanément indisponible : '+e.message}})();
 </script></body></html>
